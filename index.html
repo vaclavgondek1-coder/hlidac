@@ -5,19 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hlídač veřejných zakázek</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://js.stripe.com/v3/"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --surface-2: #1a2333;
-      --border: #263248;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --warn: #f59e0b;
-      --danger: #f87171;
-      --ok: #4ade80;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8faff;
+      --border: #dbe4f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0ea5e9;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --ok: #15803d;
     }
 
     * { box-sizing: border-box; }
@@ -26,7 +28,10 @@
       margin: 0;
       min-height: 100vh;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #152036 0%, var(--bg) 55%);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.14), transparent 36%),
+        radial-gradient(circle at 90% 8%, rgba(16, 185, 129, 0.12), transparent 34%),
+        var(--bg);
       color: var(--text);
       padding: 0 16px 64px;
       line-height: 1.55;
@@ -41,10 +46,12 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--surface);
-      border-bottom: 2px solid var(--primary);
-      margin: 0 -16px 18px;
-      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid var(--primary);
+      margin: 0 -16px 20px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
     .shop-header-inner {
@@ -57,23 +64,25 @@
     }
 
     .brand {
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 8px;
+      color: var(--text);
     }
 
     .brand-badge {
       display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--primary);
-      color: #fff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
       font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .icon-btn {
@@ -85,16 +94,18 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 10px;
-      padding: 7px 11px;
+      border-radius: 12px;
+      padding: 7px 12px;
       font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .icon-btn:hover {
       border-color: var(--primary);
+      background: #eff6ff;
     }
 
     .hamburger-lines {
@@ -119,22 +130,28 @@
 
     .search-bar-wrap input {
       width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
+    }
+
+    .search-bar-wrap input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .drawer {
       display: none;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px;
       margin-bottom: 18px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
     }
 
     .drawer.open {
@@ -150,8 +167,8 @@
     .drawer-item {
       width: 100%;
       text-align: left;
-      padding: 11px 13px;
-      border-radius: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
@@ -163,7 +180,8 @@
     .drawer-item:hover,
     .drawer-item.active {
       border-color: var(--primary);
-      background: rgba(59, 130, 246, 0.18);
+      background: #eff6ff;
+      color: var(--primary);
     }
 
     button {
@@ -172,43 +190,54 @@
     }
 
     .btn-primary {
-      padding: 11px 16px;
-      border-radius: 10px;
+      padding: 11px 18px;
+      border-radius: 12px;
       border: none;
-      background: var(--primary);
-      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
       font-weight: 600;
       font-size: 0.95rem;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
     }
 
     .btn-primary:hover {
-      background: var(--primary-hover);
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
     }
 
     .btn-secondary {
-      padding: 9px 14px;
-      border-radius: 10px;
+      padding: 10px 15px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    #sec-home.card {
+      background: linear-gradient(155deg, #ffffff 0%, #eff6ff 60%, #ecfdf5 100%);
+      border-color: #cfe0f5;
     }
 
     .subcard {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px;
+      border-radius: 14px;
+      padding: 16px;
       margin-bottom: 12px;
     }
 
@@ -226,19 +255,19 @@
     }
 
     .chip {
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: #ffffff;
       font-size: 0.85rem;
       color: var(--text);
     }
 
     .chip.selected {
-      border-color: var(--primary);
-      background: rgba(59, 130, 246, 0.2);
-      color: #bfdbfe;
-      font-weight: 600;
+      border-color: #2563eb;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
     }
 
     .muted {
@@ -247,27 +276,27 @@
 
     .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
-      background: rgba(59, 130, 246, 0.18);
-      color: #93c5fd;
+      background: #e0f2fe;
+      color: #0369a1;
     }
 
     .badge-good {
-      background: rgba(34, 197, 94, 0.18);
-      color: #86efac;
+      background: #dcfce7;
+      color: #15803d;
     }
 
     .badge-warn {
-      background: rgba(245, 158, 11, 0.18);
-      color: #fcd34d;
+      background: #fef3c7;
+      color: #b45309;
     }
 
     .badge-high {
-      background: rgba(248, 113, 113, 0.18);
-      color: #fca5a5;
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
     .field {
@@ -277,6 +306,7 @@
     label {
       display: block;
       font-size: 0.88rem;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 6px;
     }
@@ -286,11 +316,17 @@
     input[type="password"] {
       width: 100%;
       padding: 11px 13px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: #ffffff;
       color: var(--text);
       font-size: 1rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .pw-wrap {
@@ -300,7 +336,7 @@
     }
 
     .pw-wrap input {
-      padding-right: 82px;
+      padding-right: 84px;
     }
 
     .toggle-pw {
@@ -309,16 +345,17 @@
       padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--text);
       font-size: 0.82rem;
+      font-weight: 600;
     }
 
     .msg {
       min-height: 22px;
       margin-bottom: 12px;
       font-size: 0.92rem;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .err { color: var(--danger); }
@@ -333,7 +370,18 @@
       margin-bottom: 6px;
     }
 
-    h1, h2, h3, h4 { margin-top: 0; }
+    #stripe-payment-element {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    h1, h2, h3, h4 {
+      margin-top: 0;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -360,35 +408,34 @@
   </header>
 
   <div class="container">
-    <!-- Rozbalovací MENU se všemi sekcemi a stránkami -->
     <nav id="menu-drawer" class="drawer" aria-label="Hlavní menu">
       <div class="drawer-grid">
         <button type="button" class="drawer-item active" data-section="sec-home">Úvod</button>
         <button type="button" class="drawer-item" data-section="sec-profile">Profil firmy</button>
         <button type="button" class="drawer-item" data-section="sec-tenders">Zakázky</button>
         <button type="button" class="drawer-item" data-section="sec-detail">Detail a AI rozbor</button>
-        <button type="button" class="drawer-item" data-section="sec-buy">14 dní zdarma · 2 099 Kč/měsíc</button>
+        <button type="button" class="drawer-item" data-section="sec-buy">7 dní zdarma · 899 Kč/měsíc</button>
         <button type="button" class="drawer-item" id="menu-logout-btn" style="display:none;">Odhlásit (<span id="menu-user-email"></span>)</button>
       </div>
     </nav>
 
     <div id="status" class="msg"></div>
 
-    <!-- PŘEHLEDNÝ ÚVOD (jen to nejdůležitější; zbytek je v MENU) -->
+    <!-- PŘEHLEDNÝ ÚVOD -->
     <section id="sec-home" class="card searchable">
-      <span class="badge">Pro firmy, které dodávají státu a samosprávě</span>
-      <h1 style="margin-top:10px;">Ať vám žádná veřejná zakázka z vašeho oboru neuteče</h1>
+      <span class="badge badge-good">Pro firmy, které dodávají státu a samosprávě</span>
+      <h1 style="margin-top:12px;">Ať vám žádná veřejná zakázka z vašeho oboru neuteče</h1>
       <p class="muted">
         Hlídač každý den projde nově vyhlášené zakázky z Věstníku veřejných zakázek, NEN a E-ZAK,
         vybere ty podle vašeho oboru a regionu a AI v pár větách ukáže hlavní požadavky i rizika.
       </p>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
-        <button type="button" class="btn-primary" id="home-buy-btn">14 dní zdarma, pak 2 099 Kč/měsíc</button>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn-primary" id="home-buy-btn">7 dní zdarma, pak 899 Kč/měsíc</button>
         <button type="button" class="btn-secondary" id="home-open-menu-btn">Otevřít MENU a prohlédnout vše</button>
       </div>
     </section>
 
-    <!-- PROFIL FIRMY (dostupné i bez přihlášení přes MENU) -->
+    <!-- PROFIL FIRMY -->
     <section id="sec-profile" class="card searchable" style="display:none;">
       <h2>Profil vaší firmy</h2>
       <p class="muted">Podle něj vybíráme a řadíme zakázky. Změnit ho můžete kdykoli.</p>
@@ -460,7 +507,7 @@
       </div>
     </section>
 
-    <!-- ZAKÁZKY (dostupné i bez přihlášení přes MENU) -->
+    <!-- ZAKÁZKY -->
     <section id="sec-tenders" class="card searchable" style="display:none;">
       <h2>Zakázky pro váš profil</h2>
       <p class="muted">5 z 5 zakázek · řazeno podle shody · Ukázkový režim (Demo): ilustrační ukázka zpracování zadání ze státních registrů.</p>
@@ -496,7 +543,7 @@
       </div>
     </section>
 
-    <!-- DETAIL A AI ROZBOR (dostupné i bez přihlášení přes MENU) -->
+    <!-- DETAIL A AI ROZBOR -->
     <section id="sec-detail" class="card searchable" style="display:none;">
       <h2>Detail zakázky a AI rozbor</h2>
       <p>
@@ -586,28 +633,15 @@
       </div>
     </section>
 
-    <!-- NÁKUP / AKTIVACE NABÍDKY 14 DNÍ ZDARMA, PAK 2 099 KČ/MĚSÍC -->
+    <!-- NÁKUP / PLATBA PŘÍMO NA STRÁNCE -->
     <section id="sec-buy" class="card" style="display:none;">
-      <h2>14 dní zdarma, pak 2 099 Kč/měsíc</h2>
+      <h2>7 dní zdarma, pak 899 Kč/měsíc</h2>
       <p class="muted">
-        Prvních 14 dní je zdarma na vyzkoušení, poté <strong>2 099 Kč/měsíc</strong> bez závazků.
-        Žádné provize ani zprostředkování · Data z Věstníku veřejných zakázek, NEN a E-ZAK.
+        Prvních 7 dní je zdarma na vyzkoušení, poté <strong>899 Kč/měsíc</strong> bez závazků.
       </p>
 
-      <ul class="clean-list" style="margin-bottom:18px;">
-        <li>Neomezený počet oborů a krajů</li>
-        <li>Denní souhrn nových zakázek e-mailem</li>
-        <li>Procento shody s profilem vaší firmy</li>
-        <li>AI rozbor kvalifikace a rizik každé zakázky</li>
-        <li>Až 5 uživatelů z vaší firmy</li>
-        <li>Export seznamu zakázek do Excelu</li>
-      </ul>
-
-      <!-- Krok 1: Přihlášení nebo vytvoření účtu až při snaze koupit/aktivovat -->
       <div id="buy-auth-box" class="subcard">
-        <h3>Přihlášení nebo vytvoření účtu pro aktivaci</h3>
-        <p class="muted">Přihlas se nebo si vytvoř účet, ať můžeme uložit tvoji aktivaci a údaje o firmě.</p>
-
+        <h3>Přihlášení nebo vytvoření účtu</h3>
         <div style="display:flex; gap:8px; margin-bottom:14px;">
           <button type="button" class="btn-primary" id="tab-login-btn">Přihlásit se</button>
           <button type="button" class="btn-secondary" id="tab-register-btn">Vytvořit účet</button>
@@ -644,10 +678,21 @@
         </form>
       </div>
 
-      <!-- Krok 2: Zadání firmy a IČO po přihlášení při volbě 14 dní zdarma / 2 099 Kč -->
       <div id="buy-company-box" class="subcard" style="display:none; margin-bottom:0;">
-        <h3>Údaje o firmě (14 dní zdarma, pak 2 099 Kč/měsíc)</h3>
+        <h3>Platební okno Stripe a údaje o firmě</h3>
         <p class="muted">Přihlášený účet: <strong id="buy-user-email"></strong></p>
+
+        <div class="subcard">
+          <h4>Platba přímo na stránce (Stripe)</h4>
+          <button type="button" class="btn-secondary" id="init-stripe-btn" style="margin-bottom:12px;">
+            Načíst platební okno Stripe
+          </button>
+          <div id="stripe-payment-element" style="display:none;"></div>
+          <button type="button" class="btn-primary" id="confirm-stripe-btn" style="display:none;">
+            Zaplatit (899 Kč/měsíc po 7 dnech zdarma)
+          </button>
+        </div>
+
         <form id="buy-company-form">
           <div class="grid-2">
             <div class="field">
@@ -659,7 +704,7 @@
               <input id="buy-company-ico" type="text" placeholder="Např. 12345679" required />
             </div>
           </div>
-          <button type="submit" class="btn-primary">Potvrdit nabídku a uložit firmu</button>
+          <button type="submit" class="btn-primary">Uložit firmu</button>
         </form>
       </div>
     </section>
@@ -669,6 +714,13 @@
     const SUPABASE_URL = "https://awrimlyhilefvyfhareh.supabase.co";
     const SUPABASE_KEY = "sb_publishable_N8Mm6au1iFmN0taP74cpUQ_TWBBfOe9";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const STRIPE_PUBLISHABLE_KEY = "SEM_VLOZ_SVUJ_STRIPE_PUBLISHABLE_KEY";
+    const stripe = typeof Stripe === "function" && !STRIPE_PUBLISHABLE_KEY.startsWith("SEM_VLOZ")
+      ? Stripe(STRIPE_PUBLISHABLE_KEY)
+      : null;
+
+    let stripeElements = null;
 
     const statusEl = document.getElementById("status");
     const menuDrawer = document.getElementById("menu-drawer");
@@ -680,6 +732,9 @@
     const menuLogoutBtn = document.getElementById("menu-logout-btn");
     const menuUserEmail = document.getElementById("menu-user-email");
     const savedCompaniesBox = document.getElementById("saved-companies-box");
+    const initStripeBtn = document.getElementById("init-stripe-btn");
+    const paymentElContainer = document.getElementById("stripe-payment-element");
+    const confirmStripeBtn = document.getElementById("confirm-stripe-btn");
 
     const sections = ["sec-home", "sec-profile", "sec-tenders", "sec-detail", "sec-buy"];
     let currentUser = null;
@@ -725,6 +780,51 @@
         menuUserEmail.textContent = "";
       }
     }
+
+    initStripeBtn.onclick = async () => {
+      if (!stripe) {
+        setMsg("Nejdřív doplň platný STRIPE_PUBLISHABLE_KEY v index.html a STRIPE_SECRET_KEY na Vercelu.", true);
+        return;
+      }
+      setMsg("");
+      try {
+        const res = await fetch("/api/create-payment-intent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount: 89900, currency: "czk" })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.clientSecret) {
+          setMsg(data.error || "Nepodařilo se načíst platební okno.", true);
+          return;
+        }
+        stripeElements = stripe.elements({ clientSecret: data.clientSecret });
+        const paymentElement = stripeElements.create("payment");
+        paymentElContainer.innerHTML = "";
+        paymentElContainer.style.display = "block";
+        paymentElement.mount("#stripe-payment-element");
+        confirmStripeBtn.style.display = "inline-block";
+      } catch (err) {
+        setMsg(err.message, true);
+      }
+    };
+
+    confirmStripeBtn.onclick = async () => {
+      if (!stripe || !stripeElements) return;
+      setMsg("");
+      const { error } = await stripe.confirmPayment({
+        elements: stripeElements,
+        confirmParams: {
+          return_url: window.location.href.split("?")[0]
+        },
+        redirect: "if_required"
+      });
+      if (error) {
+        setMsg(error.message, true);
+      } else {
+        setMsg("Platba přes Stripe proběhla. Teď můžeš uložit firmu a IČO.");
+      }
+    };
 
     document.getElementById("brand-home").onclick = () => showSection("sec-home");
     document.getElementById("home-buy-btn").onclick = () => showSection("sec-buy");
@@ -774,7 +874,7 @@
       const password = document.getElementById("b-login-password").value;
       const { error } = await db.auth.signInWithPassword({ email, password });
       if (error) setMsg(error.message, true);
-      else setMsg("Přihlášení proběhlo v pořádku. Teď můžeš zadat firmu a IČO.");
+      else setMsg("Přihlášení proběhlo v pořádku.");
     };
 
     document.getElementById("buy-register-form").onsubmit = async (e) => {
@@ -786,9 +886,9 @@
       if (error) {
         setMsg(error.message, true);
       } else if (data.session) {
-        setMsg("Účet byl vytvořen. Teď můžeš zadat firmu a IČO.");
+        setMsg("Účet byl vytvořen.");
       } else {
-        setMsg("Účet byl vytvořen. Pokud je potřeba potvrzení e-mailu, zkontroluj schránku a pak se přihlas.");
+        setMsg("Účet byl vytvořen. Zkontroluj e-mail a přihlas se.");
       }
     };
 
@@ -803,7 +903,7 @@
         setMsg(error.message, true);
       } else {
         e.target.reset();
-        setMsg("Nabídka 14 dní zdarma (pak 2 099 Kč/měsíc) potvrzena a firma uložena.");
+        setMsg("Firma uložena.");
         loadCompanies();
       }
     };
