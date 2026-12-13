@@ -3,10 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hlídač</title>
+  <title>Hlídač – firmy</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; background: #111; color: #eee; }
+    input, button { padding: 10px 12px; margin: 4px 0; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: #fff; }
+    button { background: #2563eb; border: none; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #333; }
+    .card { background: #1a1a1a; padding: 16px; border-radius: 8px; margin: 12px 0; border: 1px solid #2c2c2c; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #2a2a2a; }
+    .notice { font-size: 12px; color: #aaa; margin-top: 24px; }
+    .err { color: #f87171; }
+    .ok { color: #4ade80; }
+  </style>
 </head>
 <body>
   <h1>Hlídač</h1>
-  <p>Aplikace je nasazena. Veřejná data – bez záruky.</p>
+  <p id="status"></p>
+
+  <div id="auth-box" class="card">
+    <h2>Přihlášení / Registrace</h2>
+    <input id="email" type="email" placeholder="E-mail" /><br />
+    <input id="password" type="password" placeholder="Heslo (min. 6 znaků)" /><br />
+    <button id="btn-login">Přihlásit se</button>
+    <button id="btn-signup" class="secondary">Vytvořit účet</button>
+  </div>
+
+  <div id="app-box" class="card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span id="user-info"></span>
+      <button id="btn-logout" class="secondary">Odhlásit</button>
+    </div>
+
+    <h3>Přidat firmu</h3>
+    <form id="add-form">
+      <input id="company-name" type="text" placeholder="Název firmy" required />
+      <button type="submit">Uložit</button>
+    </form>
+
+    <h3>Seznam firem</h3>
+    <div id="companies-list">Načítám...</div>
+  </div>
+
+  <p class="notice">Upozornění: Data jsou zpracovávána v rámci aplikace Hlídač bez záruky bezchybnosti.</p>
+
+  <script>
+    const SUPABASE_URL = "https://awrimlyhilefvyfhareh.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_N8Mm6au1iFmN0taP74cpUQ_TWBBfOe9";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const statusEl = document.getElementById("status");
+    const authBox = document.getElementById("auth-box");
+    const appBox = document.getElementById("app-box");
+    const userInfo = document.getElementById("user-info");
+    const listEl = document.getElementById("companies-list");
+
+    function setMsg(text, isErr = false) {
+      statusEl.textContent = text;
+      statusEl.className = isErr ? "err" : "ok";
+    }
+
+    document.getElementById("btn-signup").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await db.auth.signUp({ email, password });
+      if (error) setMsg(error.message, true);
+      else setMsg("Účet vytvořen, jsi přihlášen.");
+    };
+
+    document.getElementById("btn-login").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) setMsg(error.message, true);
+      else setMsg("Přihlášeno.");
+    };
+
+    document.getElementById("btn-logout").onclick = async () => {
+      await db.auth.signOut();
+      setMsg("Odhlášeno.");
+    };
+
+    document.getElementById("add-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("company-name");
+      const name = input.value.trim();
+      if (!name) return;
+      const { error } = await db.from("companies").insert([{ name }]);
+      if (error) setMsg(error.message, true);
+      else {
+        input.value = "";
+        setMsg("Firma uložena.");
+        loadCompanies();
+      }
+    };
+
+    async function loadCompanies() {
+      const { data, error } = await db.from("companies").select("*");
+      if (error) {
+        listEl.innerHTML = `<p class="err">${error.message}</p>`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        listEl.innerHTML = "<p>Žádné firmy v tabulce.</p>";
+        return;
+      }
+      listEl.innerHTML = data.map((row) => {
+        const label = row.name || row.title || row.nazev || JSON.stringify(row);
+        return `<div class="row"><span>${label}</span></div>`;
+      }).join("");
+    }
+
+    db.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        authBox.style.display = "none";
+        appBox.style.display = "block";
+        userInfo.textContent = session.user.email;
+        loadCompanies();
+      } else {
+        authBox.style.display = "block";
+        appBox.style.display = "none";
+      }
+    });
+  </script>
 </body>
 </html>
