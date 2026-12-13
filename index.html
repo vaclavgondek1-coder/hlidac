@@ -15,7 +15,6 @@
       --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
-      --accent: #22c55e;
       --warn: #f59e0b;
       --danger: #f87171;
       --ok: #4ade80;
@@ -29,7 +28,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: radial-gradient(circle at top, #152036 0%, var(--bg) 55%);
       color: var(--text);
-      padding: 20px 16px 64px;
+      padding: 0 16px 64px;
       line-height: 1.55;
     }
 
@@ -38,28 +37,143 @@
       margin: 0 auto;
     }
 
-    .topbar {
+    /* Horní lišta ve stylu menu z obrázku */
+    .shop-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 2px solid var(--primary);
+      margin: 0 -16px 16px;
+      padding: 10px 16px;
+    }
+
+    .shop-header-inner {
+      max-width: 960px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
     }
 
     .brand {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
       font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       cursor: pointer;
     }
 
-    .nav-actions, .screen-tabs {
+    .icon-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .hamburger-lines {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 3px;
+      width: 18px;
+    }
+
+    .hamburger-lines span {
+      display: block;
+      height: 2px;
+      width: 100%;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .search-bar-wrap {
+      max-width: 960px;
+      margin: 10px auto 0;
+      display: flex;
       gap: 8px;
-      align-items: center;
+    }
+
+    .search-bar-wrap input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    /* Rozbalovací zásuvka MENU */
+    .drawer {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .drawer.open {
+      display: block;
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .drawer-item:hover,
+    .drawer-item.active {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.18);
     }
 
     button {
@@ -253,18 +367,52 @@
   </style>
 </head>
 <body>
+  <header class="shop-header">
+    <div class="shop-header-inner">
+      <div class="brand" id="brand-home">
+        <span>Hlídač</span>
+        <span class="brand-badge">Zakázky</span>
+      </div>
+
+      <div class="header-right">
+        <button type="button" class="icon-btn" id="header-account-btn" title="Účet">
+          <span id="account-icon-text">Přihlásit</span>
+        </button>
+        <button type="button" class="icon-btn" id="menu-toggle-btn" aria-expanded="false" aria-label="Otevřít menu">
+          <span class="hamburger-lines">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span>MENU</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-bar-wrap">
+      <input id="quick-search" type="text" placeholder="Hledat v zakázkách, oborech nebo sekcích..." />
+    </div>
+  </header>
+
   <div class="container">
-    <header class="topbar">
-      <div class="brand" id="brand-home">Hlídač veřejných zakázek</div>
-      <div class="nav-actions" id="guest-actions">
-        <button type="button" class="btn-secondary" id="open-register-btn">Vytvořit účet</button>
-        <button type="button" class="btn-primary" id="open-login-btn">Přihlásit</button>
+    <!-- Rozbalovací MENU -->
+    <nav id="menu-drawer" class="drawer" aria-label="Hlavní menu">
+      <div class="drawer-grid" id="guest-menu-items">
+        <button type="button" class="drawer-item" id="menu-go-landing">Úvodní přehled</button>
+        <button type="button" class="drawer-item" id="menu-go-login">Přihlásit</button>
+        <button type="button" class="drawer-item" id="menu-go-register">Vytvořit účet</button>
+        <button type="button" class="drawer-item" id="menu-go-pricing">14 dní zdarma · 2 099 Kč/měsíc</button>
       </div>
-      <div class="nav-actions" id="auth-actions" style="display:none;">
-        <span id="current-user-email" class="muted" style="font-size:0.88rem;"></span>
-        <button type="button" class="btn-secondary" id="logout-btn">Odhlásit</button>
+
+      <div class="drawer-grid" id="auth-menu-items" style="display:none;">
+        <button type="button" class="drawer-item active" data-menu-screen="1">OBRAZOVKA 1 · Úvod</button>
+        <button type="button" class="drawer-item" data-menu-screen="2">OBRAZOVKA 2 · Profil</button>
+        <button type="button" class="drawer-item" data-menu-screen="3">OBRAZOVKA 3 · Zakázky</button>
+        <button type="button" class="drawer-item" data-menu-screen="4">OBRAZOVKA 4 · Detail</button>
+        <button type="button" class="drawer-item" id="menu-open-offer">14 dní zdarma, pak 2 099 Kč/měsíc</button>
+        <button type="button" class="drawer-item" id="menu-logout">Odhlásit (<span id="menu-user-email"></span>)</button>
       </div>
-    </header>
+    </nav>
 
     <div id="status" class="msg"></div>
 
@@ -301,7 +449,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="pricing-card">
         <h3>Ceník – 14 dní zdarma, pak 2 099 Kč/měsíc</h3>
         <p class="muted">
           Prvních 14 dní je zdarma na vyzkoušení, poté <strong>2 099 Kč/měsíc</strong> bez závazků.
@@ -357,7 +505,7 @@
       </p>
     </section>
 
-    <!-- APLIKACE PO PŘIHLÁŠENÍ: 4 OBRAZOVKY S DETAILNÍM OBSAHEM -->
+    <!-- APLIKACE PO PŘIHLÁŠENÍ: 4 DETAILNÍ OBRAZOVKY -->
     <section id="view-app" style="display:none;">
       <div class="card">
         <div class="screen-tabs">
@@ -393,7 +541,7 @@
       </div>
 
       <!-- OBRAZOVKA 1: Úvod -->
-      <div id="screen-1" class="card">
+      <div id="screen-1" class="card searchable">
         <h2>OBRAZOVKA 1 · Úvod</h2>
         <p class="muted">
           <strong>Pro firmy, které dodávají státu a samosprávě · Ať vám žádná veřejná zakázka z vašeho oboru neuteče.</strong>
@@ -462,7 +610,7 @@
       </div>
 
       <!-- OBRAZOVKA 2: Profil -->
-      <div id="screen-2" class="card" style="display:none;">
+      <div id="screen-2" class="card searchable" style="display:none;">
         <h2>OBRAZOVKA 2 · Profil vaší firmy</h2>
         <p class="muted">Podle něj vybíráme a řadíme zakázky. Změnit ho můžete kdykoli.</p>
 
@@ -543,7 +691,7 @@
       </div>
 
       <!-- OBRAZOVKA 3: Zakázky -->
-      <div id="screen-3" class="card" style="display:none;">
+      <div id="screen-3" class="card searchable" style="display:none;">
         <h2>OBRAZOVKA 3 · Zakázky pro váš profil</h2>
         <p class="muted">5 z 5 zakázek · řazeno podle shody</p>
         <p class="muted" style="font-size:0.9rem;">
@@ -583,7 +731,7 @@
       </div>
 
       <!-- OBRAZOVKA 4: Detail -->
-      <div id="screen-4" class="card" style="display:none;">
+      <div id="screen-4" class="card searchable" style="display:none;">
         <h2>OBRAZOVKA 4 · Detail zakázky a AI rozbor</h2>
         <p>
           <span class="badge">IT a software</span> <span class="badge">Otevřené řízení</span> <span class="badge badge-good">Ukázka AI rozboru</span>
@@ -680,15 +828,20 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const statusEl = document.getElementById("status");
+    const menuDrawer = document.getElementById("menu-drawer");
+    const menuToggleBtn = document.getElementById("menu-toggle-btn");
+    const guestMenuItems = document.getElementById("guest-menu-items");
+    const authMenuItems = document.getElementById("auth-menu-items");
+    const accountIconText = document.getElementById("account-icon-text");
+    const menuUserEmail = document.getElementById("menu-user-email");
+
     const viewLanding = document.getElementById("view-landing");
     const viewLogin = document.getElementById("view-login");
     const viewRegister = document.getElementById("view-register");
     const viewApp = document.getElementById("view-app");
-    const guestActions = document.getElementById("guest-actions");
-    const authActions = document.getElementById("auth-actions");
-    const currentUserEmail = document.getElementById("current-user-email");
     const offerPanel = document.getElementById("offer-panel");
     const savedCompaniesBox = document.getElementById("saved-companies-box");
+    const quickSearch = document.getElementById("quick-search");
 
     let currentUser = null;
 
@@ -697,19 +850,32 @@
       statusEl.className = "msg " + (isErr ? "err" : "ok");
     }
 
+    function closeMenu() {
+      menuDrawer.classList.remove("open");
+      menuToggleBtn.setAttribute("aria-expanded", "false");
+    }
+
+    menuToggleBtn.onclick = () => {
+      const open = menuDrawer.classList.toggle("open");
+      menuToggleBtn.setAttribute("aria-expanded", String(open));
+    };
+
     function showView(name) {
+      closeMenu();
       if (currentUser) {
         viewLanding.style.display = "none";
         viewLogin.style.display = "none";
         viewRegister.style.display = "none";
         viewApp.style.display = "block";
-        guestActions.style.display = "none";
-        authActions.style.display = "flex";
+        guestMenuItems.style.display = "none";
+        authMenuItems.style.display = "grid";
+        accountIconText.textContent = "Účet";
         return;
       }
 
-      authActions.style.display = "none";
-      guestActions.style.display = "flex";
+      guestMenuItems.style.display = "grid";
+      authMenuItems.style.display = "none";
+      accountIconText.textContent = "Přihlásit";
       viewLanding.style.display = name === "landing" ? "block" : "none";
       viewLogin.style.display = name === "login" ? "block" : "none";
       viewRegister.style.display = name === "register" ? "block" : "none";
@@ -717,11 +883,15 @@
     }
 
     function showScreen(num) {
+      closeMenu();
       [1, 2, 3, 4].forEach((n) => {
         document.getElementById("screen-" + n).style.display = Number(num) === n ? "block" : "none";
       });
       document.querySelectorAll("[data-screen]").forEach((btn) => {
         btn.classList.toggle("active", Number(btn.dataset.screen) === Number(num));
+      });
+      document.querySelectorAll("[data-menu-screen]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.menuScreen) === Number(num));
       });
     }
 
@@ -729,8 +899,30 @@
       if (!currentUser) showView("landing");
       else showScreen(1);
     };
-    document.getElementById("open-login-btn").onclick = () => showView("login");
-    document.getElementById("open-register-btn").onclick = () => showView("register");
+
+    document.getElementById("header-account-btn").onclick = () => {
+      if (!currentUser) showView("login");
+      else showScreen(2);
+    };
+
+    document.getElementById("menu-go-landing").onclick = () => showView("landing");
+    document.getElementById("menu-go-login").onclick = () => showView("login");
+    document.getElementById("menu-go-register").onclick = () => showView("register");
+    document.getElementById("menu-go-pricing").onclick = () => {
+      showView("landing");
+      document.getElementById("pricing-card").scrollIntoView({ behavior: "smooth" });
+    };
+
+    document.querySelectorAll("[data-menu-screen]").forEach((btn) => {
+      btn.addEventListener("click", () => showScreen(btn.dataset.menuScreen));
+    });
+
+    document.getElementById("menu-open-offer").onclick = () => {
+      showScreen(1);
+      offerPanel.style.display = "block";
+      offerPanel.scrollIntoView({ behavior: "smooth" });
+    };
+
     document.getElementById("landing-login-cta").onclick = () => showView("login");
     document.getElementById("landing-trial-cta").onclick = () => showView("login");
     document.getElementById("pricing-login-btn").onclick = () => showView("login");
@@ -753,6 +945,18 @@
     document.getElementById("toggle-offer-btn").onclick = () => {
       offerPanel.style.display = offerPanel.style.display === "none" ? "block" : "none";
     };
+
+    quickSearch.addEventListener("input", () => {
+      const q = quickSearch.value.trim().toLowerCase();
+      document.querySelectorAll(".searchable .subcard").forEach((box) => {
+        if (!q) {
+          box.style.display = "";
+          return;
+        }
+        const match = box.textContent.toLowerCase().includes(q);
+        box.style.display = match ? "" : "none";
+      });
+    });
 
     document.getElementById("offer-company-form").onsubmit = async (e) => {
       e.preventDefault();
@@ -813,21 +1017,24 @@
       }
     };
 
-    document.getElementById("logout-btn").onclick = async () => {
+    async function handleLogout() {
       await db.auth.signOut();
       offerPanel.style.display = "none";
       setMsg("Byl jsi odhlášen.");
       showView("landing");
-    };
+    }
+
+    document.getElementById("menu-logout").onclick = handleLogout;
 
     db.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
       if (currentUser) {
-        currentUserEmail.textContent = currentUser.email;
+        menuUserEmail.textContent = currentUser.email;
         showView("app");
         showScreen(1);
         loadCompanies();
       } else {
+        menuUserEmail.textContent = "";
         showView("landing");
       }
     });
