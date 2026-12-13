@@ -33,23 +33,22 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
     }
 
-    /* Horní lišta ve stylu menu z obrázku */
     .shop-header {
       position: sticky;
       top: 0;
       z-index: 40;
       background: var(--surface);
       border-bottom: 2px solid var(--primary);
-      margin: 0 -16px 16px;
+      margin: 0 -16px 18px;
       padding: 10px 16px;
     }
 
     .shop-header-inner {
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -77,24 +76,18 @@
       text-transform: uppercase;
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
     .icon-btn {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.7rem;
+      padding: 7px 11px;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
@@ -120,10 +113,8 @@
     }
 
     .search-bar-wrap {
-      max-width: 960px;
+      max-width: 920px;
       margin: 10px auto 0;
-      display: flex;
-      gap: 8px;
     }
 
     .search-bar-wrap input {
@@ -136,14 +127,13 @@
       font-size: 0.92rem;
     }
 
-    /* Rozbalovací zásuvka MENU */
     .drawer {
       display: none;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
     }
 
@@ -153,7 +143,7 @@
 
     .drawer-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
     }
 
@@ -182,7 +172,7 @@
     }
 
     .btn-primary {
-      padding: 10px 16px;
+      padding: 11px 16px;
       border-radius: 10px;
       border: none;
       background: var(--primary);
@@ -205,12 +195,6 @@
       font-size: 0.9rem;
     }
 
-    .btn-secondary.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -230,13 +214,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 14px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
     }
 
@@ -290,14 +268,6 @@
     .badge-high {
       background: rgba(248, 113, 113, 0.18);
       color: #fca5a5;
-    }
-
-    .offer-box {
-      border: 1px solid var(--primary);
-      background: rgba(59, 130, 246, 0.1);
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 14px;
     }
 
     .field {
@@ -374,19 +344,14 @@
         <span class="brand-badge">Zakázky</span>
       </div>
 
-      <div class="header-right">
-        <button type="button" class="icon-btn" id="header-account-btn" title="Účet">
-          <span id="account-icon-text">Přihlásit</span>
-        </button>
-        <button type="button" class="icon-btn" id="menu-toggle-btn" aria-expanded="false" aria-label="Otevřít menu">
-          <span class="hamburger-lines">
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
-          <span>MENU</span>
-        </button>
-      </div>
+      <button type="button" class="icon-btn" id="menu-toggle-btn" aria-expanded="false" aria-label="Otevřít menu">
+        <span class="hamburger-lines">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span>MENU</span>
+      </button>
     </div>
 
     <div class="search-bar-wrap">
@@ -395,429 +360,307 @@
   </header>
 
   <div class="container">
-    <!-- Rozbalovací MENU -->
+    <!-- Rozbalovací MENU se všemi sekcemi a stránkami -->
     <nav id="menu-drawer" class="drawer" aria-label="Hlavní menu">
-      <div class="drawer-grid" id="guest-menu-items">
-        <button type="button" class="drawer-item" id="menu-go-landing">Úvodní přehled</button>
-        <button type="button" class="drawer-item" id="menu-go-login">Přihlásit</button>
-        <button type="button" class="drawer-item" id="menu-go-register">Vytvořit účet</button>
-        <button type="button" class="drawer-item" id="menu-go-pricing">14 dní zdarma · 2 099 Kč/měsíc</button>
-      </div>
-
-      <div class="drawer-grid" id="auth-menu-items" style="display:none;">
-        <button type="button" class="drawer-item active" data-menu-screen="1">OBRAZOVKA 1 · Úvod</button>
-        <button type="button" class="drawer-item" data-menu-screen="2">OBRAZOVKA 2 · Profil</button>
-        <button type="button" class="drawer-item" data-menu-screen="3">OBRAZOVKA 3 · Zakázky</button>
-        <button type="button" class="drawer-item" data-menu-screen="4">OBRAZOVKA 4 · Detail</button>
-        <button type="button" class="drawer-item" id="menu-open-offer">14 dní zdarma, pak 2 099 Kč/měsíc</button>
-        <button type="button" class="drawer-item" id="menu-logout">Odhlásit (<span id="menu-user-email"></span>)</button>
+      <div class="drawer-grid">
+        <button type="button" class="drawer-item active" data-section="sec-home">Úvod</button>
+        <button type="button" class="drawer-item" data-section="sec-profile">Profil firmy</button>
+        <button type="button" class="drawer-item" data-section="sec-tenders">Zakázky</button>
+        <button type="button" class="drawer-item" data-section="sec-detail">Detail a AI rozbor</button>
+        <button type="button" class="drawer-item" data-section="sec-buy">14 dní zdarma · 2 099 Kč/měsíc</button>
+        <button type="button" class="drawer-item" id="menu-logout-btn" style="display:none;">Odhlásit (<span id="menu-user-email"></span>)</button>
       </div>
     </nav>
 
     <div id="status" class="msg"></div>
 
-    <!-- ÚVODNÍ LANDING PŘED PŘIHLÁŠENÍM -->
-    <section id="view-landing">
-      <div class="card">
-        <span class="badge">Pro firmy, které dodávají státu a samosprávě</span>
-        <h1 style="margin-top:10px;">Ať vám žádná veřejná zakázka z vašeho oboru neuteče</h1>
-        <p class="muted">
-          Hlídač každý den projde nově vyhlášené zakázky, vybere ty, které sedí vašemu oboru a regionu,
-          a AI v pár větách vysvětlí, co zadavatel chce a kde jsou háčky.
-        </p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
-          <button type="button" class="btn-primary" id="landing-login-cta">Přihlásit</button>
-          <button type="button" class="btn-secondary" id="landing-trial-cta">Vyzkoušet 14 dní zdarma</button>
-        </div>
-        <p class="muted" style="font-size:0.85rem; margin-top:10px; margin-bottom:0;">
-          Bez platební karty · Zrušíte kdykoli · Data z Věstníku veřejných zakázek, NEN a E-ZAK
-        </p>
-      </div>
-
-      <div class="card">
-        <h3>Ranní souhrn (ukázka)</h3>
-        <p class="muted">Ukázková data · 3 nové zakázky pro váš profil. Nejlepší shoda:</p>
-        <div class="subcard">
-          <span class="badge badge-good">94 %</span>
-          <h4 style="margin:8px 0 4px;">Dodávka a implementace elektronické spisové služby a digitálního archivu</h4>
-          <div class="muted" style="font-size:0.9rem;">Jihomoravský · 18,4 mil. Kč · do 19. 1. 2027</div>
-        </div>
-        <div class="subcard" style="margin-bottom:0;">
-          <span class="badge badge-good">87 %</span>
-          <h4 style="margin:8px 0 4px;">Rámcová dohoda na vývoj a podporu webových aplikací resortu</h4>
-          <div class="muted" style="font-size:0.9rem;">Praha · 74,5 mil. Kč · do 8. 2. 2027</div>
-        </div>
-      </div>
-
-      <div class="card" id="pricing-card">
-        <h3>Ceník – 14 dní zdarma, pak 2 099 Kč/měsíc</h3>
-        <p class="muted">
-          Prvních 14 dní je zdarma na vyzkoušení, poté <strong>2 099 Kč/měsíc</strong> bez závazků.
-          Kliknutím na tlačítko níže se přihlásíte a po přihlášení si nabídku rozkliknete.
-        </p>
-        <button type="button" class="btn-primary" id="pricing-login-btn">Přihlásit</button>
-      </div>
-    </section>
-
-    <!-- PŘIHLÁŠENÍ -->
-    <section id="view-login" class="card" style="display:none;">
-      <h2>Přihlášení</h2>
-      <p class="muted">Přihlas se svým e-mailem a heslem.</p>
-      <form id="login-form">
-        <div class="field">
-          <label for="login-email">E-mail</label>
-          <input id="login-email" type="email" autocomplete="email" placeholder="vas@email.cz" required />
-        </div>
-        <div class="field">
-          <label for="login-password">Heslo</label>
-          <div class="pw-wrap">
-            <input id="login-password" type="password" autocomplete="current-password" placeholder="Zadej heslo" required />
-            <button type="button" class="toggle-pw" data-target="login-password">Zobrazit</button>
-          </div>
-        </div>
-        <button type="submit" class="btn-primary" style="width:100%;">Přihlásit se</button>
-      </form>
-      <p class="muted" style="text-align:center; margin-top:14px; margin-bottom:0;">
-        Nemáš účet? <button type="button" id="switch-to-register" class="btn-secondary">Vytvořit účet</button>
+    <!-- PŘEHLEDNÝ ÚVOD (jen to nejdůležitější; zbytek je v MENU) -->
+    <section id="sec-home" class="card searchable">
+      <span class="badge">Pro firmy, které dodávají státu a samosprávě</span>
+      <h1 style="margin-top:10px;">Ať vám žádná veřejná zakázka z vašeho oboru neuteče</h1>
+      <p class="muted">
+        Hlídač každý den projde nově vyhlášené zakázky z Věstníku veřejných zakázek, NEN a E-ZAK,
+        vybere ty podle vašeho oboru a regionu a AI v pár větách ukáže hlavní požadavky i rizika.
       </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <button type="button" class="btn-primary" id="home-buy-btn">14 dní zdarma, pak 2 099 Kč/měsíc</button>
+        <button type="button" class="btn-secondary" id="home-open-menu-btn">Otevřít MENU a prohlédnout vše</button>
+      </div>
     </section>
 
-    <!-- VYTVOŘENÍ ÚČTU -->
-    <section id="view-register" class="card" style="display:none;">
-      <h2>Vytvoření účtu</h2>
-      <p class="muted">Zadej svůj e-mail a heslo (alespoň 6 znaků).</p>
-      <form id="register-form">
-        <div class="field">
-          <label for="reg-email">E-mail</label>
-          <input id="reg-email" type="email" autocomplete="email" placeholder="vas@email.cz" required />
+    <!-- PROFIL FIRMY (dostupné i bez přihlášení přes MENU) -->
+    <section id="sec-profile" class="card searchable" style="display:none;">
+      <h2>Profil vaší firmy</h2>
+      <p class="muted">Podle něj vybíráme a řadíme zakázky. Změnit ho můžete kdykoli.</p>
+
+      <div class="subcard">
+        <h4>Firma</h4>
+        <p style="margin:4px 0;"><strong>IČO:</strong> 12345679 · <strong>Datová továrna s.r.o.</strong></p>
+        <div class="muted" style="font-size:0.9rem;">Nalezeno v rejstříku ARES · ukázková data</div>
+      </div>
+
+      <div class="subcard">
+        <h4>Obor činnosti (Vybráno: 1)</h4>
+        <p class="muted" style="font-size:0.9rem;">Obory odpovídají skupinám CPV kódů v zadávací dokumentaci. Vyberte všechny, ve kterých dodáváte.</p>
+        <div class="chips">
+          <span class="chip selected">IT a software</span>
+          <span class="chip">Stavební práce</span>
+          <span class="chip">Zdravotnický materiál</span>
+          <span class="chip">Úklid a facility</span>
+          <span class="chip">Doprava a logistika</span>
+          <span class="chip">Poradenství a školení</span>
+          <span class="chip">Energetika a ekologie</span>
+          <span class="chip">Potraviny a catering</span>
         </div>
-        <div class="field">
-          <label for="reg-password">Heslo</label>
-          <div class="pw-wrap">
-            <input id="reg-password" type="password" autocomplete="new-password" placeholder="Minimálně 6 znaků" minlength="6" required />
-            <button type="button" class="toggle-pw" data-target="reg-password">Zobrazit</button>
-          </div>
+      </div>
+
+      <div class="subcard">
+        <h4>Kraje, kde chcete soutěžit (Vybráno: 3 z 14)</h4>
+        <div class="chips">
+          <span class="chip selected">Praha</span>
+          <span class="chip">Středočeský</span>
+          <span class="chip">Jihočeský</span>
+          <span class="chip">Plzeňský</span>
+          <span class="chip">Karlovarský</span>
+          <span class="chip">Ústecký</span>
+          <span class="chip">Liberecký</span>
+          <span class="chip">Královéhradecký</span>
+          <span class="chip">Pardubický</span>
+          <span class="chip">Vysočina</span>
+          <span class="chip selected">Jihomoravský</span>
+          <span class="chip">Olomoucký</span>
+          <span class="chip">Zlínský</span>
+          <span class="chip selected">Moravskoslezský</span>
         </div>
-        <button type="submit" class="btn-primary" style="width:100%;">Vytvořit účet</button>
-      </form>
-      <p class="muted" style="text-align:center; margin-top:14px; margin-bottom:0;">
-        Už máš účet? <button type="button" id="switch-to-login" class="btn-secondary">Přihlásit se</button>
+      </div>
+
+      <div class="subcard">
+        <h4>Jak často vás informovat</h4>
+        <div class="chips">
+          <span class="chip selected">Denně v 7:00</span>
+          <span class="chip">Ihned po zveřejnění</span>
+          <span class="chip">Jednou týdně</span>
+        </div>
+      </div>
+
+      <div class="subcard" style="margin-bottom:0;">
+        <h4>Co by vám dnes přišlo</h4>
+        <p class="muted">Z 5 dnešních zakázek má shodu nad 50 % 2.</p>
+        <ul class="clean-list">
+          <li>Dodávka a implementace elektronické spisové služby a digitálního archivu — <strong>94 %</strong></li>
+          <li>Rekonstrukce mostu ev. č. 3868-3 přes řeku Svratku v Tišnově — <strong>49 %</strong></li>
+          <li>Dodávky zdravotnického spotřebního materiálu: infuzní sety a jednorázové pomůcky — <strong>24 %</strong></li>
+          <li>Rámcová dohoda na vývoj a podporu webových aplikací resortu — <strong>87 %</strong></li>
+          <li>Komplexní úklid a údržba budov Krajského úřadu Plzeňského kraje — <strong>26 %</strong></li>
+        </ul>
+        <p class="muted" style="font-size:0.88rem; margin-top:10px; margin-bottom:0;">
+          Shoda se počítá z oboru, kraje a velikosti zakázky vůči vašim referencím.
+        </p>
+        <div id="saved-companies-box" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- ZAKÁZKY (dostupné i bez přihlášení přes MENU) -->
+    <section id="sec-tenders" class="card searchable" style="display:none;">
+      <h2>Zakázky pro váš profil</h2>
+      <p class="muted">5 z 5 zakázek · řazeno podle shody · Ukázkový režim (Demo): ilustrační ukázka zpracování zadání ze státních registrů.</p>
+
+      <div class="subcard">
+        <span class="badge badge-good">94 % shoda</span> · <span class="badge">IT a software</span> · <span class="muted">Otevřené řízení · Ukázka AI rozboru</span>
+        <h4 style="margin:8px 0 4px;">Dodávka a implementace elektronické spisové služby a digitálního archivu</h4>
+        <div class="muted" style="font-size:0.9rem;">Statutární město Brno · Jihomoravský · 18,4 mil. Kč · do 19. 1. 2027 · Za 37 dní</div>
+      </div>
+
+      <div class="subcard">
+        <span class="badge badge-good">87 % shoda</span> · <span class="badge">IT a software</span> · <span class="muted">Otevřené řízení · Ukázka AI rozboru</span>
+        <h4 style="margin:8px 0 4px;">Rámcová dohoda na vývoj a podporu webových aplikací resortu</h4>
+        <div class="muted" style="font-size:0.9rem;">Ministerstvo vnitra ČR · Praha · 74,5 mil. Kč · do 8. 2. 2027 · Za 57 dní</div>
+      </div>
+
+      <div class="subcard">
+        <span class="badge">49 % shoda</span> · <span class="badge">Stavební práce</span> · <span class="muted">Zjednodušené podlimitní řízení · Ukázka AI rozboru</span>
+        <h4 style="margin:8px 0 4px;">Rekonstrukce mostu ev. č. 3868-3 přes řeku Svratku v Tišnově</h4>
+        <div class="muted" style="font-size:0.9rem;">Správa a údržba silnic Jihomoravského kraje, p. o. · Jihomoravský · 46,8 mil. Kč · do 14. 1. 2027 · Za 32 dní</div>
+      </div>
+
+      <div class="subcard">
+        <span class="badge">26 % shoda</span> · <span class="badge">Úklid a facility</span> · <span class="muted">Zjednodušené podlimitní řízení · Ukázka AI rozboru</span>
+        <h4 style="margin:8px 0 4px;">Komplexní úklid a údržba budov Krajského úřadu Plzeňského kraje</h4>
+        <div class="muted" style="font-size:0.9rem;">Plzeňský kraj · Plzeňský · 8,2 mil. Kč · do 22. 12. 2026 · Za 9 dní</div>
+      </div>
+
+      <div class="subcard" style="margin-bottom:0;">
+        <span class="badge">24 % shoda</span> · <span class="badge">Zdravotnický materiál</span> · <span class="muted">Otevřené řízení · Ukázka AI rozboru</span>
+        <h4 style="margin:8px 0 4px;">Dodávky zdravotnického spotřebního materiálu: infuzní sety a jednorázové pomůcky</h4>
+        <div class="muted" style="font-size:0.9rem;">Fakultní nemocnice Olomouc · Olomoucký · 12,9 mil. Kč · do 29. 12. 2026 · Za 16 dní</div>
+      </div>
+    </section>
+
+    <!-- DETAIL A AI ROZBOR (dostupné i bez přihlášení přes MENU) -->
+    <section id="sec-detail" class="card searchable" style="display:none;">
+      <h2>Detail zakázky a AI rozbor</h2>
+      <p>
+        <span class="badge">IT a software</span> <span class="badge">Otevřené řízení</span> <span class="badge badge-good">Ukázka AI rozboru</span>
       </p>
+      <h3>Dodávka a implementace elektronické spisové služby a digitálního archivu</h3>
+      <p class="muted">Statutární město Brno · Evid. č. Z2026-047318</p>
+
+      <div class="subcard">
+        <span class="badge badge-good">94 % Silná shoda</span>
+        <p style="margin:8px 0;">Zakázka sedí vašemu oboru a regionu. Vyplatí se začít s přípravou nabídky.</p>
+        <ul class="clean-list">
+          <li><strong>Obor:</strong> 50 / 50 – „IT a software“ je ve vašem profilu.</li>
+          <li><strong>Kraj:</strong> 25 / 25 – Jihomoravský kraj je mezi vašimi kraji.</li>
+          <li><strong>Velikost a reference:</strong> 19 / 25 – Odhad podle hodnoty zakázky a vašich referencí.</li>
+        </ul>
+      </div>
+
+      <div class="subcard">
+        <h4>Základní údaje</h4>
+        <ul class="clean-list">
+          <li><strong>Předpokládaná hodnota:</strong> 18 400 000 Kč bez DPH</li>
+          <li><strong>Termín nabídek:</strong> 19. 1. 2027 v 12:00 · za 37 dní</li>
+          <li><strong>Zveřejněno:</strong> 10. 12. 2026</li>
+          <li><strong>Místo plnění:</strong> Brno, magistrát a 29 městských částí</li>
+          <li><strong>Hlavní předmět (CPV):</strong> 48000000-8 Balíky programů a informační systémy</li>
+          <li><strong>Hodnoticí kritérium:</strong> Ekonomická výhodnost: cena 70 %, kvalita řešení 30 %</li>
+          <li><strong>Stav sledování:</strong> Sledujete tuto zakázku</li>
+        </ul>
+      </div>
+
+      <div class="subcard">
+        <h4>O co jde</h4>
+        <p class="muted">
+          Magistrát hledá dodavatele nové spisové služby včetně digitálního archivu. Součástí je migrace dat ze stávajícího
+          systému, školení úředníků a pětiletá podpora provozu.
+        </p>
+        <ul class="clean-list">
+          <li>Systém má sloužit magistrátu i 29 městským částem, celkem zhruba 1 800 uživatelů.</li>
+          <li>Migrace přibližně 4,2 milionu dokumentů a spisů ze stávajícího systému.</li>
+          <li>Napojení na datové schránky, základní registry a splnění požadavků NSESSS (národní standard pro elektronické systémy spisové služby).</li>
+          <li>Implementace do 12 měsíců od podpisu smlouvy, poté 60 měsíců podpory.</li>
+        </ul>
+      </div>
+
+      <div class="subcard">
+        <h4>Kvalifikační požadavky (3 splněno · 3 k ověření · 0 mezer)</h4>
+        <ul class="clean-list">
+          <li><strong>Základní způsobilost: čestné prohlášení a výpis z rejstříku trestů</strong> – Splňujete. ZD čl. 7.1. Standardní doklady, máte je připravené.</li>
+          <li><strong>Výpis z obchodního rejstříku</strong> – Splňujete. Ne starší než 3 měsíce ke dni konce lhůty pro podání nabídky.</li>
+          <li><strong>Dvě reference na spisovou službu v ČR, každá nad 8 mil. Kč bez DPH, za poslední 3 roky</strong> – Ověřit. V profilu máte jednu vhodnou referenci. Zadavatel připouští prokázání přes jinou osobu (§ 83 ZZVZ).</li>
+          <li><strong>Certifikát ISO/IEC 27001 pro vývoj a provoz softwaru</strong> – Splňujete. ZD čl. 7.4. Certifikát stačí v prosté kopii.</li>
+          <li><strong>Roční obrat alespoň 25 mil. Kč za poslední 3 ukončená období</strong> – Ověřit. Doloží se výkazem zisku a ztráty. Ověřte hlavně poslední uzavřený rok.</li>
+          <li><strong>Doložení souladu řešení s NSESSS</strong> – Ověřit. Vyžádejte si potvrzení od výrobce nabízeného řešení, ať stihnete lhůtu.</li>
+        </ul>
+      </div>
+
+      <div class="subcard" style="margin-bottom:0;">
+        <h4>Rizika a háčky</h4>
+        <ul class="clean-list">
+          <li>
+            <span class="badge badge-high">Vysoké riziko</span> <strong>Smluvní pokuta za prodlení s migrací bez stropu:</strong>
+            Pokuta je 0,1 % z ceny díla za každý den prodlení a nemá horní limit. Při zpoždění migrace o 60 dní by to byly asi 6 % z ceny.
+            Doporučení: Zeptejte se v dotazech k zadávací dokumentaci na zavedení stropu, například 10 % z ceny.
+          </li>
+          <li>
+            <span class="badge badge-warn">Střední riziko</span> <strong>Povinné demo na reálných datech:</strong>
+            Kvalita se hodnotí na prezentaci před komisí na anonymizované sadě dokumentů zadavatele. Příprava zabere zhruba 40 člověkohodin.
+            Doporučení: Naplánujte tým na demo hned po zveřejnění vzorových dat.
+          </li>
+          <li>
+            <span class="badge badge-warn">Střední riziko</span> <strong>Cena podpory je fixní na 5 let:</strong>
+            Zadavatel nepřipouští valorizaci o inflaci ani o růst mezd. Nabídková cena musí s vývojem nákladů počítat předem.
+            Doporučení: Zahrňte do ceny podpory rezervu na růst mezd.
+          </li>
+          <li>
+            <span class="badge">Nízké riziko</span> <strong>Opce na rozšíření rozsahu:</strong>
+            Zadavatel si vyhrazuje právo objednat další licence a moduly do 20 % hodnoty zakázky za stejné jednotkové ceny.
+          </li>
+        </ul>
+        <p class="muted" style="font-size:0.85rem; margin-top:12px;">
+          Právní upozornění: Tento výtah vygenerovala umělá inteligence pouze pro rychlou orientaci. Provozovatel neručí za úplnost ani správnost automatického shrnutí. Před podáním nabídky si vždy ověřte závazné znění originální zadávací dokumentace přímo na profilu zadavatele.
+        </p>
+        <p class="muted" style="font-size:0.85rem; margin-bottom:0;">
+          Zobrazit originál na státním portálu (Věstník veřejných zakázek / NEN): V ukázkovém režimu vede odkaz na hlavní stránku portálu NEN. Věstník veřejných zakázek najdete na vvz.nipez.cz.
+        </p>
+      </div>
     </section>
 
-    <!-- APLIKACE PO PŘIHLÁŠENÍ: 4 DETAILNÍ OBRAZOVKY -->
-    <section id="view-app" style="display:none;">
-      <div class="card">
-        <div class="screen-tabs">
-          <button type="button" class="btn-secondary active" data-screen="1">OBRAZOVKA 1 · Úvod</button>
-          <button type="button" class="btn-secondary" data-screen="2">OBRAZOVKA 2 · Profil</button>
-          <button type="button" class="btn-secondary" data-screen="3">OBRAZOVKA 3 · Zakázky</button>
-          <button type="button" class="btn-secondary" data-screen="4">OBRAZOVKA 4 · Detail</button>
+    <!-- NÁKUP / AKTIVACE NABÍDKY 14 DNÍ ZDARMA, PAK 2 099 KČ/MĚSÍC -->
+    <section id="sec-buy" class="card" style="display:none;">
+      <h2>14 dní zdarma, pak 2 099 Kč/měsíc</h2>
+      <p class="muted">
+        Prvních 14 dní je zdarma na vyzkoušení, poté <strong>2 099 Kč/měsíc</strong> bez závazků.
+        Žádné provize ani zprostředkování · Data z Věstníku veřejných zakázek, NEN a E-ZAK.
+      </p>
+
+      <ul class="clean-list" style="margin-bottom:18px;">
+        <li>Neomezený počet oborů a krajů</li>
+        <li>Denní souhrn nových zakázek e-mailem</li>
+        <li>Procento shody s profilem vaší firmy</li>
+        <li>AI rozbor kvalifikace a rizik každé zakázky</li>
+        <li>Až 5 uživatelů z vaší firmy</li>
+        <li>Export seznamu zakázek do Excelu</li>
+      </ul>
+
+      <!-- Krok 1: Přihlášení nebo vytvoření účtu až při snaze koupit/aktivovat -->
+      <div id="buy-auth-box" class="subcard">
+        <h3>Přihlášení nebo vytvoření účtu pro aktivaci</h3>
+        <p class="muted">Přihlas se nebo si vytvoř účet, ať můžeme uložit tvoji aktivaci a údaje o firmě.</p>
+
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button type="button" class="btn-primary" id="tab-login-btn">Přihlásit se</button>
+          <button type="button" class="btn-secondary" id="tab-register-btn">Vytvořit účet</button>
         </div>
 
-        <div class="offer-box">
-          <button type="button" class="btn-primary" id="toggle-offer-btn">
-            14 dní zdarma, pak 2 099 Kč/měsíc – rozkliknout
-          </button>
-          <div id="offer-panel" style="display:none; margin-top:14px;">
-            <p class="muted" style="margin-top:0;">
-              Zvolil jsi nabídku <strong>14 dní zdarma, pak 2 099 Kč/měsíc</strong>. Teprve zde vyplň název firmy a IČO pro uložení do databáze:
-            </p>
-            <form id="offer-company-form">
-              <div class="grid-2">
-                <div class="field">
-                  <label for="offer-company-name">Název firmy</label>
-                  <input id="offer-company-name" type="text" placeholder="Např. Datová továrna s.r.o." required />
-                </div>
-                <div class="field">
-                  <label for="offer-company-ico">IČO</label>
-                  <input id="offer-company-ico" type="text" placeholder="Např. 12345679" required />
-                </div>
-              </div>
-              <button type="submit" class="btn-primary">Uložit firmu a aktivovat nabídku</button>
-            </form>
+        <form id="buy-login-form">
+          <div class="field">
+            <label for="b-login-email">E-mail</label>
+            <input id="b-login-email" type="email" autocomplete="email" placeholder="vas@email.cz" required />
           </div>
-        </div>
+          <div class="field">
+            <label for="b-login-password">Heslo</label>
+            <div class="pw-wrap">
+              <input id="b-login-password" type="password" autocomplete="current-password" placeholder="Zadej heslo" required />
+              <button type="button" class="toggle-pw" data-target="b-login-password">Zobrazit</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;">Přihlásit a pokračovat</button>
+        </form>
+
+        <form id="buy-register-form" style="display:none;">
+          <div class="field">
+            <label for="b-reg-email">E-mail</label>
+            <input id="b-reg-email" type="email" autocomplete="email" placeholder="vas@email.cz" required />
+          </div>
+          <div class="field">
+            <label for="b-reg-password">Heslo</label>
+            <div class="pw-wrap">
+              <input id="b-reg-password" type="password" autocomplete="new-password" placeholder="Minimálně 6 znaků" minlength="6" required />
+              <button type="button" class="toggle-pw" data-target="b-reg-password">Zobrazit</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;">Vytvořit účet a pokračovat</button>
+        </form>
       </div>
 
-      <!-- OBRAZOVKA 1: Úvod -->
-      <div id="screen-1" class="card searchable">
-        <h2>OBRAZOVKA 1 · Úvod</h2>
-        <p class="muted">
-          <strong>Pro firmy, které dodávají státu a samosprávě · Ať vám žádná veřejná zakázka z vašeho oboru neuteče.</strong>
-          Hlídač každý den projde nově vyhlášené zakázky, vybere ty, které sedí vašemu oboru a regionu,
-          a AI v pár větách vysvětlí, co zadavatel chce a kde jsou háčky. Data pocházejí z Věstníku veřejných zakázek, NEN a E-ZAK.
-        </p>
-
-        <div class="subcard">
-          <h4>Ranní souhrn (ukázka) – Ukázková data</h4>
-          <p class="muted">3 nové zakázky pro váš profil. Nejlepší shoda:</p>
-          <div class="subcard">
-            <span class="badge badge-good">94 %</span>
-            <h4 style="margin:6px 0 4px;">Dodávka a implementace elektronické spisové služby a digitálního archivu</h4>
-            <div class="muted" style="font-size:0.9rem;">Jihomoravský · 18,4 mil. Kč · do 19. 1. 2027</div>
+      <!-- Krok 2: Zadání firmy a IČO po přihlášení při volbě 14 dní zdarma / 2 099 Kč -->
+      <div id="buy-company-box" class="subcard" style="display:none; margin-bottom:0;">
+        <h3>Údaje o firmě (14 dní zdarma, pak 2 099 Kč/měsíc)</h3>
+        <p class="muted">Přihlášený účet: <strong id="buy-user-email"></strong></p>
+        <form id="buy-company-form">
+          <div class="grid-2">
+            <div class="field">
+              <label for="buy-company-name">Název firmy</label>
+              <input id="buy-company-name" type="text" placeholder="Např. Datová továrna s.r.o." required />
+            </div>
+            <div class="field">
+              <label for="buy-company-ico">IČO</label>
+              <input id="buy-company-ico" type="text" placeholder="Např. 12345679" required />
+            </div>
           </div>
-          <div class="subcard" style="margin-bottom:0;">
-            <span class="badge badge-good">87 %</span>
-            <h4 style="margin:6px 0 4px;">Rámcová dohoda na vývoj a podporu webových aplikací resortu</h4>
-            <div class="muted" style="font-size:0.9rem;">Praha · 74,5 mil. Kč · do 8. 2. 2027</div>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="subcard">
-            <h4>1 · Popište svou firmu</h4>
-            <p class="muted" style="margin-bottom:0;">Zadáte IČO, obor a kraje, ve kterých chcete soutěžit. Zabere to dvě minuty.</p>
-          </div>
-          <div class="subcard">
-            <h4>2 · Dostanete seřazený přehled</h4>
-            <p class="muted" style="margin-bottom:0;">Každá zakázka má procento shody s profilem. Nemusíte číst desítky oznámení.</p>
-          </div>
-          <div class="subcard">
-            <h4>3 · Přečtete si AI rozbor</h4>
-            <p class="muted" style="margin-bottom:0;">O co jde, jaká je kvalifikace a kde číhají rizika. Za minutu víte, jestli se vyplatí nabídku psát.</p>
-          </div>
-        </div>
-
-        <div class="subcard">
-          <h4>Odkud bereme data a za co platíte</h4>
-          <p class="muted">Tři věci, které byste měli vědět dřív, než se zaregistrujete:</p>
-          <ul class="clean-list">
-            <li><strong>Veřejná státní data:</strong> Data stahujeme výhradně z oficiálních státních portálů (Věstník veřejných zakázek, NEN, E-ZAK) podle zákona č. 134/2016 Sb.</li>
-            <li><strong>Žádné provize ani zprostředkování:</strong> Nejsme zadavatel zakázek a nebereme žádné provize z výher. Platíte pouze za software, který vám šetří čas s vyhledáváním.</li>
-            <li><strong>Zrušení jedním kliknutím:</strong> Prvních 14 dní je zdarma na vyzkoušení, předplatné 2 099 Kč/měsíc lze kdykoliv zrušit bez závazků.</li>
-          </ul>
-        </div>
-
-        <div class="subcard" style="margin-bottom:0;">
-          <h4>Ceník – Jeden tarif, žádné příplatky</h4>
-          <p class="muted">
-            Jedna včas zachycená zakázka zaplatí Hlídače na roky dopředu. Faktura chodí na vaše IČO a platí se převodem.
-            <strong>14 dní zdarma, pak 2 099 Kč/měsíc.</strong> Po zkušební době se nic automaticky neúčtuje, dokud nezvolíte platbu.
-          </p>
-          <ul class="clean-list">
-            <li>Neomezený počet oborů a krajů</li>
-            <li>Denní souhrn nových zakázek e-mailem</li>
-            <li>Procento shody s profilem vaší firmy</li>
-            <li>AI rozbor kvalifikace a rizik každé zakázky</li>
-            <li>Až 5 uživatelů z vaší firmy</li>
-            <li>Export seznamu zakázek do Excelu</li>
-          </ul>
-          <p class="muted" style="font-size:0.85rem; margin-top:12px; margin-bottom:0;">
-            Hlídač veřejných zakázek · prototyp · Všechny zakázky a firmy v prototypu jsou ukázkové.
-          </p>
-        </div>
-      </div>
-
-      <!-- OBRAZOVKA 2: Profil -->
-      <div id="screen-2" class="card searchable" style="display:none;">
-        <h2>OBRAZOVKA 2 · Profil vaší firmy</h2>
-        <p class="muted">Podle něj vybíráme a řadíme zakázky. Změnit ho můžete kdykoli.</p>
-
-        <div class="subcard">
-          <h4>Firma</h4>
-          <p style="margin:4px 0;"><strong>IČO:</strong> 12345679 · <strong>Datová továrna s.r.o.</strong></p>
-          <div class="muted" style="font-size:0.9rem;">Nalezeno v rejstříku ARES · ukázková data</div>
-        </div>
-
-        <div class="subcard">
-          <h4>Obor činnosti (Vybráno: 1)</h4>
-          <p class="muted" style="font-size:0.9rem;">Obory odpovídají skupinám CPV kódů v zadávací dokumentaci. Vyberte všechny, ve kterých dodáváte.</p>
-          <div class="chips">
-            <span class="chip selected">IT a software</span>
-            <span class="chip">Stavební práce</span>
-            <span class="chip">Zdravotnický materiál</span>
-            <span class="chip">Úklid a facility</span>
-            <span class="chip">Doprava a logistika</span>
-            <span class="chip">Poradenství a školení</span>
-            <span class="chip">Energetika a ekologie</span>
-            <span class="chip">Potraviny a catering</span>
-          </div>
-        </div>
-
-        <div class="subcard">
-          <h4>Kraje, kde chcete soutěžit (Vybráno: 3 z 14)</h4>
-          <div class="chips">
-            <span class="chip selected">Praha</span>
-            <span class="chip">Středočeský</span>
-            <span class="chip">Jihočeský</span>
-            <span class="chip">Plzeňský</span>
-            <span class="chip">Karlovarský</span>
-            <span class="chip">Ústecký</span>
-            <span class="chip">Liberecký</span>
-            <span class="chip">Královéhradecký</span>
-            <span class="chip">Pardubický</span>
-            <span class="chip">Vysočina</span>
-            <span class="chip selected">Jihomoravský</span>
-            <span class="chip">Olomoucký</span>
-            <span class="chip">Zlínský</span>
-            <span class="chip selected">Moravskoslezský</span>
-          </div>
-        </div>
-
-        <div class="subcard">
-          <h4>Jak často vás informovat</h4>
-          <div class="chips">
-            <span class="chip selected">Denně v 7:00</span>
-            <span class="chip">Ihned po zveřejnění</span>
-            <span class="chip">Jednou týdně</span>
-          </div>
-        </div>
-
-        <div class="subcard">
-          <h4>Registrace a souhrn</h4>
-          <p style="margin:4px 0;"><strong>Pracovní e-mail:</strong> obchod@datova-tovarna.example</p>
-          <p class="muted" style="font-size:0.9rem; margin-bottom:0;">
-            Na tento e-mail budeme posílat souhrn nových zakázek. Souhlasím s Obchodními podmínkami a beru na vědomí,
-            že služba má pouze informativní charakter. Zkušební doba 14 dní je zdarma, poté 2 099 Kč/měsíc bez závazků.
-          </p>
-        </div>
-
-        <div class="subcard" style="margin-bottom:0;">
-          <h4>Co by vám dnes přišlo</h4>
-          <p class="muted">Z 5 dnešních zakázek má shodu nad 50 % 2.</p>
-          <ul class="clean-list">
-            <li>Dodávka a implementace elektronické spisové služby a digitálního archivu — <strong>94 %</strong></li>
-            <li>Rekonstrukce mostu ev. č. 3868-3 přes řeku Svratku v Tišnově — <strong>49 %</strong></li>
-            <li>Dodávky zdravotnického spotřebního materiálu: infuzní sety a jednorázové pomůcky — <strong>24 %</strong></li>
-            <li>Rámcová dohoda na vývoj a podporu webových aplikací resortu — <strong>87 %</strong></li>
-            <li>Komplexní úklid a údržba budov Krajského úřadu Plzeňského kraje — <strong>26 %</strong></li>
-          </ul>
-          <p class="muted" style="font-size:0.88rem; margin-top:10px; margin-bottom:0;">
-            Shoda se počítá z oboru, kraje a velikosti zakázky vůči vašim referencím.
-          </p>
-          <div id="saved-companies-box" style="margin-top:14px;"></div>
-        </div>
-      </div>
-
-      <!-- OBRAZOVKA 3: Zakázky -->
-      <div id="screen-3" class="card searchable" style="display:none;">
-        <h2>OBRAZOVKA 3 · Zakázky pro váš profil</h2>
-        <p class="muted">5 z 5 zakázek · řazeno podle shody</p>
-        <p class="muted" style="font-size:0.9rem;">
-          Ukázkový režim (Demo): Níže zobrazené zakázky slouží jako ilustrační ukázka toho, jak náš AI systém zpracovává reálná zadání ze státních registrů.
-          Profil: <strong>Datová továrna s.r.o. · IT a software · 3 kraje</strong>.
-        </p>
-
-        <div class="subcard">
-          <span class="badge badge-good">94 % shoda</span> · <span class="badge">IT a software</span> · <span class="muted">Otevřené řízení · Ukázka AI rozboru</span>
-          <h4 style="margin:8px 0 4px;">Dodávka a implementace elektronické spisové služby a digitálního archivu</h4>
-          <div class="muted" style="font-size:0.9rem;">Statutární město Brno · Jihomoravský · 18,4 mil. Kč · do 19. 1. 2027 · Za 37 dní</div>
-        </div>
-
-        <div class="subcard">
-          <span class="badge badge-good">87 % shoda</span> · <span class="badge">IT a software</span> · <span class="muted">Otevřené řízení · Ukázka AI rozboru</span>
-          <h4 style="margin:8px 0 4px;">Rámcová dohoda na vývoj a podporu webových aplikací resortu</h4>
-          <div class="muted" style="font-size:0.9rem;">Ministerstvo vnitra ČR · Praha · 74,5 mil. Kč · do 8. 2. 2027 · Za 57 dní</div>
-        </div>
-
-        <div class="subcard">
-          <span class="badge">49 % shoda</span> · <span class="badge">Stavební práce</span> · <span class="muted">Zjednodušené podlimitní řízení · Ukázka AI rozboru</span>
-          <h4 style="margin:8px 0 4px;">Rekonstrukce mostu ev. č. 3868-3 přes řeku Svratku v Tišnově</h4>
-          <div class="muted" style="font-size:0.9rem;">Správa a údržba silnic Jihomoravského kraje, p. o. · Jihomoravský · 46,8 mil. Kč · do 14. 1. 2027 · Za 32 dní</div>
-        </div>
-
-        <div class="subcard">
-          <span class="badge">26 % shoda</span> · <span class="badge">Úklid a facility</span> · <span class="muted">Zjednodušené podlimitní řízení · Ukázka AI rozboru</span>
-          <h4 style="margin:8px 0 4px;">Komplexní úklid a údržba budov Krajského úřadu Plzeňského kraje</h4>
-          <div class="muted" style="font-size:0.9rem;">Plzeňský kraj · Plzeňský · 8,2 mil. Kč · do 22. 12. 2026 · Za 9 dní</div>
-        </div>
-
-        <div class="subcard" style="margin-bottom:0;">
-          <span class="badge">24 % shoda</span> · <span class="badge">Zdravotnický materiál</span> · <span class="muted">Otevřené řízení · Ukázka AI rozboru</span>
-          <h4 style="margin:8px 0 4px;">Dodávky zdravotnického spotřebního materiálu: infuzní sety a jednorázové pomůcky</h4>
-          <div class="muted" style="font-size:0.9rem;">Fakultní nemocnice Olomouc · Olomoucký · 12,9 mil. Kč · do 29. 12. 2026 · Za 16 dní</div>
-        </div>
-      </div>
-
-      <!-- OBRAZOVKA 4: Detail -->
-      <div id="screen-4" class="card searchable" style="display:none;">
-        <h2>OBRAZOVKA 4 · Detail zakázky a AI rozbor</h2>
-        <p>
-          <span class="badge">IT a software</span> <span class="badge">Otevřené řízení</span> <span class="badge badge-good">Ukázka AI rozboru</span>
-        </p>
-        <h3>Dodávka a implementace elektronické spisové služby a digitálního archivu</h3>
-        <p class="muted">Statutární město Brno · Evid. č. Z2026-047318</p>
-
-        <div class="subcard">
-          <span class="badge badge-good">94 % Silná shoda</span>
-          <p style="margin:8px 0;">Zakázka sedí vašemu oboru a regionu. Vyplatí se začít s přípravou nabídky.</p>
-          <ul class="clean-list">
-            <li><strong>Obor:</strong> 50 / 50 – „IT a software“ je ve vašem profilu.</li>
-            <li><strong>Kraj:</strong> 25 / 25 – Jihomoravský kraj je mezi vašimi kraji.</li>
-            <li><strong>Velikost a reference:</strong> 19 / 25 – Odhad podle hodnoty zakázky a vašich referencí.</li>
-          </ul>
-        </div>
-
-        <div class="subcard">
-          <h4>Základní údaje</h4>
-          <ul class="clean-list">
-            <li><strong>Předpokládaná hodnota:</strong> 18 400 000 Kč bez DPH</li>
-            <li><strong>Termín nabídek:</strong> 19. 1. 2027 v 12:00 · za 37 dní</li>
-            <li><strong>Zveřejněno:</strong> 10. 12. 2026</li>
-            <li><strong>Místo plnění:</strong> Brno, magistrát a 29 městských částí</li>
-            <li><strong>Hlavní předmět (CPV):</strong> 48000000-8 Balíky programů a informační systémy</li>
-            <li><strong>Hodnoticí kritérium:</strong> Ekonomická výhodnost: cena 70 %, kvalita řešení 30 %</li>
-            <li><strong>Stav sledování:</strong> Sledujete tuto zakázku</li>
-          </ul>
-        </div>
-
-        <div class="subcard">
-          <h4>O co jde</h4>
-          <p class="muted">
-            Magistrát hledá dodavatele nové spisové služby včetně digitálního archivu. Součástí je migrace dat ze stávajícího
-            systému, školení úředníků a pětiletá podpora provozu.
-          </p>
-          <ul class="clean-list">
-            <li>Systém má sloužit magistrátu i 29 městským částem, celkem zhruba 1 800 uživatelů.</li>
-            <li>Migrace přibližně 4,2 milionu dokumentů a spisů ze stávajícího systému.</li>
-            <li>Napojení na datové schránky, základní registry a splnění požadavků NSESSS (národní standard pro elektronické systémy spisové služby).</li>
-            <li>Implementace do 12 měsíců od podpisu smlouvy, poté 60 měsíců podpory.</li>
-          </ul>
-        </div>
-
-        <div class="subcard">
-          <h4>Kvalifikační požadavky (3 splněno · 3 k ověření · 0 mezer)</h4>
-          <ul class="clean-list">
-            <li><strong>Základní způsobilost: čestné prohlášení a výpis z rejstříku trestů</strong> – Splňujete. ZD čl. 7.1. Standardní doklady, máte je připravené.</li>
-            <li><strong>Výpis z obchodního rejstříku</strong> – Splňujete. Ne starší než 3 měsíce ke dni konce lhůty pro podání nabídky.</li>
-            <li><strong>Dvě reference na spisovou službu v ČR, každá nad 8 mil. Kč bez DPH, za poslední 3 roky</strong> – Ověřit. V profilu máte jednu vhodnou referenci. Zadavatel připouští prokázání přes jinou osobu (§ 83 ZZVZ).</li>
-            <li><strong>Certifikát ISO/IEC 27001 pro vývoj a provoz softwaru</strong> – Splňujete. ZD čl. 7.4. Certifikát stačí v prosté kopii.</li>
-            <li><strong>Roční obrat alespoň 25 mil. Kč za poslední 3 ukončená období</strong> – Ověřit. Doloží se výkazem zisku a ztráty. Ověřte hlavně poslední uzavřený rok.</li>
-            <li><strong>Doložení souladu řešení s NSESSS</strong> – Ověřit. Vyžádejte si potvrzení od výrobce nabízeného řešení, ať stihnete lhůtu.</li>
-          </ul>
-        </div>
-
-        <div class="subcard" style="margin-bottom:0;">
-          <h4>Rizika a háčky</h4>
-          <ul class="clean-list">
-            <li>
-              <span class="badge badge-high">Vysoké riziko</span> <strong>Smluvní pokuta za prodlení s migrací bez stropu:</strong>
-              Pokuta je 0,1 % z ceny díla za každý den prodlení a nemá horní limit. Při zpoždění migrace o 60 dní by to byly asi 6 % z ceny.
-              Doporučení: Zeptejte se v dotazech k zadávací dokumentaci na zavedení stropu, například 10 % z ceny.
-            </li>
-            <li>
-              <span class="badge badge-warn">Střední riziko</span> <strong>Povinné demo na reálných datech:</strong>
-              Kvalita se hodnotí na prezentaci před komisí na anonymizované sadě dokumentů zadavatele. Příprava zabere zhruba 40 člověkohodin.
-              Doporučení: Naplánujte tým na demo hned po zveřejnění vzorových dat.
-            </li>
-            <li>
-              <span class="badge badge-warn">Střední riziko</span> <strong>Cena podpory je fixní na 5 let:</strong>
-              Zadavatel nepřipouští valorizaci o inflaci ani o růst mezd. Nabídková cena musí s vývojem nákladů počítat předem.
-              Doporučení: Zahrňte do ceny podpory rezervu na růst mezd.
-            </li>
-            <li>
-              <span class="badge">Nízké riziko</span> <strong>Opce na rozšíření rozsahu:</strong>
-              Zadavatel si vyhrazuje právo objednat další licence a moduly do 20 % hodnoty zakázky za stejné jednotkové ceny.
-            </li>
-          </ul>
-          <p class="muted" style="font-size:0.85rem; margin-top:12px;">
-            Právní upozornění: Tento výtah vygenerovala umělá inteligence pouze pro rychlou orientaci. Provozovatel neručí za úplnost ani správnost automatického shrnutí. Před podáním nabídky si vždy ověřte závazné znění originální zadávací dokumentace přímo na profilu zadavatele.
-          </p>
-          <p class="muted" style="font-size:0.85rem; margin-bottom:0;">
-            Zobrazit originál na státním portálu (Věstník veřejných zakázek / NEN): V ukázkovém režimu vede odkaz na hlavní stránku portálu NEN. Věstník veřejných zakázek najdete na vvz.nipez.cz. · Předchozí zakázka · Další zakázka
-          </p>
-        </div>
+          <button type="submit" class="btn-primary">Potvrdit nabídku a uložit firmu</button>
+        </form>
       </div>
     </section>
   </div>
@@ -830,19 +673,15 @@
     const statusEl = document.getElementById("status");
     const menuDrawer = document.getElementById("menu-drawer");
     const menuToggleBtn = document.getElementById("menu-toggle-btn");
-    const guestMenuItems = document.getElementById("guest-menu-items");
-    const authMenuItems = document.getElementById("auth-menu-items");
-    const accountIconText = document.getElementById("account-icon-text");
-    const menuUserEmail = document.getElementById("menu-user-email");
-
-    const viewLanding = document.getElementById("view-landing");
-    const viewLogin = document.getElementById("view-login");
-    const viewRegister = document.getElementById("view-register");
-    const viewApp = document.getElementById("view-app");
-    const offerPanel = document.getElementById("offer-panel");
-    const savedCompaniesBox = document.getElementById("saved-companies-box");
     const quickSearch = document.getElementById("quick-search");
+    const buyAuthBox = document.getElementById("buy-auth-box");
+    const buyCompanyBox = document.getElementById("buy-company-box");
+    const buyUserEmail = document.getElementById("buy-user-email");
+    const menuLogoutBtn = document.getElementById("menu-logout-btn");
+    const menuUserEmail = document.getElementById("menu-user-email");
+    const savedCompaniesBox = document.getElementById("saved-companies-box");
 
+    const sections = ["sec-home", "sec-profile", "sec-tenders", "sec-detail", "sec-buy"];
     let currentUser = null;
 
     function setMsg(text, isErr = false) {
@@ -860,78 +699,53 @@
       menuToggleBtn.setAttribute("aria-expanded", String(open));
     };
 
-    function showView(name) {
+    function showSection(secId) {
       closeMenu();
+      sections.forEach((id) => {
+        document.getElementById(id).style.display = id === secId ? "block" : "none";
+      });
+      document.querySelectorAll("[data-section]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.section === secId);
+      });
+      syncBuyState();
+    }
+
+    function syncBuyState() {
       if (currentUser) {
-        viewLanding.style.display = "none";
-        viewLogin.style.display = "none";
-        viewRegister.style.display = "none";
-        viewApp.style.display = "block";
-        guestMenuItems.style.display = "none";
-        authMenuItems.style.display = "grid";
-        accountIconText.textContent = "Účet";
-        return;
+        buyAuthBox.style.display = "none";
+        buyCompanyBox.style.display = "block";
+        buyUserEmail.textContent = currentUser.email;
+        menuLogoutBtn.style.display = "block";
+        menuUserEmail.textContent = currentUser.email;
+      } else {
+        buyAuthBox.style.display = "block";
+        buyCompanyBox.style.display = "none";
+        buyUserEmail.textContent = "";
+        menuLogoutBtn.style.display = "none";
+        menuUserEmail.textContent = "";
       }
-
-      guestMenuItems.style.display = "grid";
-      authMenuItems.style.display = "none";
-      accountIconText.textContent = "Přihlásit";
-      viewLanding.style.display = name === "landing" ? "block" : "none";
-      viewLogin.style.display = name === "login" ? "block" : "none";
-      viewRegister.style.display = name === "register" ? "block" : "none";
-      viewApp.style.display = "none";
     }
 
-    function showScreen(num) {
-      closeMenu();
-      [1, 2, 3, 4].forEach((n) => {
-        document.getElementById("screen-" + n).style.display = Number(num) === n ? "block" : "none";
-      });
-      document.querySelectorAll("[data-screen]").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.screen) === Number(num));
-      });
-      document.querySelectorAll("[data-menu-screen]").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.menuScreen) === Number(num));
-      });
-    }
-
-    document.getElementById("brand-home").onclick = () => {
-      if (!currentUser) showView("landing");
-      else showScreen(1);
+    document.getElementById("brand-home").onclick = () => showSection("sec-home");
+    document.getElementById("home-buy-btn").onclick = () => showSection("sec-buy");
+    document.getElementById("home-open-menu-btn").onclick = () => {
+      menuDrawer.classList.add("open");
+      menuToggleBtn.setAttribute("aria-expanded", "true");
     };
 
-    document.getElementById("header-account-btn").onclick = () => {
-      if (!currentUser) showView("login");
-      else showScreen(2);
-    };
-
-    document.getElementById("menu-go-landing").onclick = () => showView("landing");
-    document.getElementById("menu-go-login").onclick = () => showView("login");
-    document.getElementById("menu-go-register").onclick = () => showView("register");
-    document.getElementById("menu-go-pricing").onclick = () => {
-      showView("landing");
-      document.getElementById("pricing-card").scrollIntoView({ behavior: "smooth" });
-    };
-
-    document.querySelectorAll("[data-menu-screen]").forEach((btn) => {
-      btn.addEventListener("click", () => showScreen(btn.dataset.menuScreen));
+    document.querySelectorAll("[data-section]").forEach((btn) => {
+      btn.addEventListener("click", () => showSection(btn.dataset.section));
     });
 
-    document.getElementById("menu-open-offer").onclick = () => {
-      showScreen(1);
-      offerPanel.style.display = "block";
-      offerPanel.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("tab-login-btn").onclick = () => {
+      document.getElementById("buy-login-form").style.display = "block";
+      document.getElementById("buy-register-form").style.display = "none";
     };
 
-    document.getElementById("landing-login-cta").onclick = () => showView("login");
-    document.getElementById("landing-trial-cta").onclick = () => showView("login");
-    document.getElementById("pricing-login-btn").onclick = () => showView("login");
-    document.getElementById("switch-to-register").onclick = () => showView("register");
-    document.getElementById("switch-to-login").onclick = () => showView("login");
-
-    document.querySelectorAll("[data-screen]").forEach((btn) => {
-      btn.addEventListener("click", () => showScreen(btn.dataset.screen));
-    });
+    document.getElementById("tab-register-btn").onclick = () => {
+      document.getElementById("buy-login-form").style.display = "none";
+      document.getElementById("buy-register-form").style.display = "block";
+    };
 
     document.querySelectorAll(".toggle-pw").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -942,10 +756,6 @@
       });
     });
 
-    document.getElementById("toggle-offer-btn").onclick = () => {
-      offerPanel.style.display = offerPanel.style.display === "none" ? "block" : "none";
-    };
-
     quickSearch.addEventListener("input", () => {
       const q = quickSearch.value.trim().toLowerCase();
       document.querySelectorAll(".searchable .subcard").forEach((box) => {
@@ -953,15 +763,39 @@
           box.style.display = "";
           return;
         }
-        const match = box.textContent.toLowerCase().includes(q);
-        box.style.display = match ? "" : "none";
+        box.style.display = box.textContent.toLowerCase().includes(q) ? "" : "none";
       });
     });
 
-    document.getElementById("offer-company-form").onsubmit = async (e) => {
+    document.getElementById("buy-login-form").onsubmit = async (e) => {
       e.preventDefault();
-      const name = document.getElementById("offer-company-name").value.trim();
-      const ico = document.getElementById("offer-company-ico").value.trim();
+      setMsg("");
+      const email = document.getElementById("b-login-email").value.trim();
+      const password = document.getElementById("b-login-password").value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) setMsg(error.message, true);
+      else setMsg("Přihlášení proběhlo v pořádku. Teď můžeš zadat firmu a IČO.");
+    };
+
+    document.getElementById("buy-register-form").onsubmit = async (e) => {
+      e.preventDefault();
+      setMsg("");
+      const email = document.getElementById("b-reg-email").value.trim();
+      const password = document.getElementById("b-reg-password").value;
+      const { data, error } = await db.auth.signUp({ email, password });
+      if (error) {
+        setMsg(error.message, true);
+      } else if (data.session) {
+        setMsg("Účet byl vytvořen. Teď můžeš zadat firmu a IČO.");
+      } else {
+        setMsg("Účet byl vytvořen. Pokud je potřeba potvrzení e-mailu, zkontroluj schránku a pak se přihlas.");
+      }
+    };
+
+    document.getElementById("buy-company-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("buy-company-name").value.trim();
+      const ico = document.getElementById("buy-company-ico").value.trim();
       if (!name || !ico) return;
 
       const { error } = await db.from("companies").insert([{ name, ico }]);
@@ -969,21 +803,14 @@
         setMsg(error.message, true);
       } else {
         e.target.reset();
-        setMsg("Nabídka 14 dní zdarma (pak 2 099 Kč/měsíc) zvolena a údaje o firmě uloženy.");
+        setMsg("Nabídka 14 dní zdarma (pak 2 099 Kč/měsíc) potvrzena a firma uložena.");
         loadCompanies();
       }
     };
 
     async function loadCompanies() {
       const { data, error } = await db.from("companies").select("*");
-      if (error) {
-        savedCompaniesBox.innerHTML = `<p class="err">${error.message}</p>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        savedCompaniesBox.innerHTML = "";
-        return;
-      }
+      if (error || !data || data.length === 0) return;
       savedCompaniesBox.innerHTML = "<h4>Uložené firmy v databázi</h4>" + data.map((row) => {
         const name = row.name || row.nazev || "";
         const ico = row.ico ? ` · IČO ${row.ico}` : "";
@@ -991,53 +818,19 @@
       }).join("");
     }
 
-    document.getElementById("login-form").onsubmit = async (e) => {
-      e.preventDefault();
-      setMsg("");
-      const email = document.getElementById("login-email").value.trim();
-      const password = document.getElementById("login-password").value;
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) setMsg(error.message, true);
-      else setMsg("Přihlášení proběhlo v pořádku.");
-    };
-
-    document.getElementById("register-form").onsubmit = async (e) => {
-      e.preventDefault();
-      setMsg("");
-      const email = document.getElementById("reg-email").value.trim();
-      const password = document.getElementById("reg-password").value;
-      const { data, error } = await db.auth.signUp({ email, password });
-      if (error) {
-        setMsg(error.message, true);
-      } else if (data.session) {
-        setMsg("Účet byl vytvořen a jsi přihlášen.");
-      } else {
-        setMsg("Účet byl vytvořen. Zkontroluj případně e-mail a přihlas se.");
-        showView("login");
-      }
-    };
-
-    async function handleLogout() {
+    menuLogoutBtn.onclick = async () => {
       await db.auth.signOut();
-      offerPanel.style.display = "none";
       setMsg("Byl jsi odhlášen.");
-      showView("landing");
-    }
-
-    document.getElementById("menu-logout").onclick = handleLogout;
+      showSection("sec-home");
+    };
 
     db.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
-      if (currentUser) {
-        menuUserEmail.textContent = currentUser.email;
-        showView("app");
-        showScreen(1);
-        loadCompanies();
-      } else {
-        menuUserEmail.textContent = "";
-        showView("landing");
-      }
+      syncBuyState();
+      if (currentUser) loadCompanies();
     });
+
+    syncBuyState();
   </script>
 </body>
 </html>
