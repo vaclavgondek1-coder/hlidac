@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hlídač veřejných zakázek</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://js.stripe.com/v3/"></script>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -16,7 +15,6 @@
       --muted: #475569;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --accent: #0ea5e9;
       --warn: #d97706;
       --danger: #dc2626;
       --ok: #15803d;
@@ -100,7 +98,6 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .icon-btn:hover {
@@ -370,14 +367,6 @@
       margin-bottom: 6px;
     }
 
-    #stripe-payment-element {
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      margin-bottom: 12px;
-    }
-
     h1, h2, h3, h4 {
       margin-top: 0;
       color: var(--text);
@@ -633,7 +622,7 @@
       </div>
     </section>
 
-    <!-- NÁKUP / PLATBA PŘÍMO NA STRÁNCE -->
+    <!-- REGISTRACE FIRMY A AKTIVACE ZKOUŠKY -->
     <section id="sec-buy" class="card" style="display:none;">
       <h2>7 dní zdarma, pak 899 Kč/měsíc</h2>
       <p class="muted">
@@ -679,19 +668,8 @@
       </div>
 
       <div id="buy-company-box" class="subcard" style="display:none; margin-bottom:0;">
-        <h3>Platební okno Stripe a údaje o firmě</h3>
+        <h3>Údaje o firmě pro 7denní zkušební provoz</h3>
         <p class="muted">Přihlášený účet: <strong id="buy-user-email"></strong></p>
-
-        <div class="subcard">
-          <h4>Platba přímo na stránce (Stripe)</h4>
-          <button type="button" class="btn-secondary" id="init-stripe-btn" style="margin-bottom:12px;">
-            Načíst platební okno Stripe
-          </button>
-          <div id="stripe-payment-element" style="display:none;"></div>
-          <button type="button" class="btn-primary" id="confirm-stripe-btn" style="display:none;">
-            Zaplatit (899 Kč/měsíc po 7 dnech zdarma)
-          </button>
-        </div>
 
         <form id="buy-company-form">
           <div class="grid-2">
@@ -704,7 +682,7 @@
               <input id="buy-company-ico" type="text" placeholder="Např. 12345679" required />
             </div>
           </div>
-          <button type="submit" class="btn-primary">Uložit firmu</button>
+          <button type="submit" class="btn-primary">Uložit firmu a aktivovat zkušební přístup</button>
         </form>
       </div>
     </section>
@@ -714,13 +692,6 @@
     const SUPABASE_URL = "https://awrimlyhilefvyfhareh.supabase.co";
     const SUPABASE_KEY = "sb_publishable_N8Mm6au1iFmN0taP74cpUQ_TWBBfOe9";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const STRIPE_PUBLISHABLE_KEY = "SEM_VLOZ_SVUJ_STRIPE_PUBLISHABLE_KEY";
-    const stripe = typeof Stripe === "function" && !STRIPE_PUBLISHABLE_KEY.startsWith("SEM_VLOZ")
-      ? Stripe(STRIPE_PUBLISHABLE_KEY)
-      : null;
-
-    let stripeElements = null;
 
     const statusEl = document.getElementById("status");
     const menuDrawer = document.getElementById("menu-drawer");
@@ -732,9 +703,6 @@
     const menuLogoutBtn = document.getElementById("menu-logout-btn");
     const menuUserEmail = document.getElementById("menu-user-email");
     const savedCompaniesBox = document.getElementById("saved-companies-box");
-    const initStripeBtn = document.getElementById("init-stripe-btn");
-    const paymentElContainer = document.getElementById("stripe-payment-element");
-    const confirmStripeBtn = document.getElementById("confirm-stripe-btn");
 
     const sections = ["sec-home", "sec-profile", "sec-tenders", "sec-detail", "sec-buy"];
     let currentUser = null;
@@ -780,51 +748,6 @@
         menuUserEmail.textContent = "";
       }
     }
-
-    initStripeBtn.onclick = async () => {
-      if (!stripe) {
-        setMsg("Nejdřív doplň platný STRIPE_PUBLISHABLE_KEY v index.html a STRIPE_SECRET_KEY na Vercelu.", true);
-        return;
-      }
-      setMsg("");
-      try {
-        const res = await fetch("/api/create-payment-intent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ amount: 89900, currency: "czk" })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.clientSecret) {
-          setMsg(data.error || "Nepodařilo se načíst platební okno.", true);
-          return;
-        }
-        stripeElements = stripe.elements({ clientSecret: data.clientSecret });
-        const paymentElement = stripeElements.create("payment");
-        paymentElContainer.innerHTML = "";
-        paymentElContainer.style.display = "block";
-        paymentElement.mount("#stripe-payment-element");
-        confirmStripeBtn.style.display = "inline-block";
-      } catch (err) {
-        setMsg(err.message, true);
-      }
-    };
-
-    confirmStripeBtn.onclick = async () => {
-      if (!stripe || !stripeElements) return;
-      setMsg("");
-      const { error } = await stripe.confirmPayment({
-        elements: stripeElements,
-        confirmParams: {
-          return_url: window.location.href.split("?")[0]
-        },
-        redirect: "if_required"
-      });
-      if (error) {
-        setMsg(error.message, true);
-      } else {
-        setMsg("Platba přes Stripe proběhla. Teď můžeš uložit firmu a IČO.");
-      }
-    };
 
     document.getElementById("brand-home").onclick = () => showSection("sec-home");
     document.getElementById("home-buy-btn").onclick = () => showSection("sec-buy");
