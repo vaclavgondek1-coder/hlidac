@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hlídač</title>
+  <title>Hlídač veřejných zakázek</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -15,6 +15,7 @@
       --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
+      --accent: #22c55e;
       --danger: #f87171;
       --ok: #4ade80;
     }
@@ -27,11 +28,12 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: radial-gradient(circle at top, #152036 0%, var(--bg) 55%);
       color: var(--text);
-      padding: 24px 16px 48px;
+      padding: 20px 16px 56px;
+      line-height: 1.5;
     }
 
     .container {
-      max-width: 720px;
+      max-width: 920px;
       margin: 0 auto;
     }
 
@@ -39,33 +41,56 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
 
     .brand {
-      font-size: 1.5rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .nav-pills {
-      display: flex;
-      gap: 8px;
-    }
-
-    .pill {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 0.9rem;
-      font-weight: 600;
       cursor: pointer;
     }
 
-    .pill.active {
+    .nav-actions, .screen-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary.active {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
@@ -75,20 +100,56 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      padding: 20px;
       margin-bottom: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
     }
 
-    h1, h2, h3 {
-      margin-top: 0;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
     }
 
-    p.sub {
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .muted {
       color: var(--muted);
-      margin-top: -6px;
-      margin-bottom: 18px;
-      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+
+    .badge-good {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+
+    .tender-row {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .offer-box {
+      border: 1px solid var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
     }
 
     .field {
@@ -102,7 +163,9 @@
       margin-bottom: 6px;
     }
 
-    input {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
       width: 100%;
       padding: 11px 13px;
       border-radius: 10px;
@@ -112,11 +175,6 @@
       font-size: 1rem;
     }
 
-    input:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
     .pw-wrap {
       position: relative;
       display: flex;
@@ -124,7 +182,7 @@
     }
 
     .pw-wrap input {
-      padding-right: 78px;
+      padding-right: 82px;
     }
 
     .toggle-pw {
@@ -136,115 +194,99 @@
       background: var(--surface);
       color: var(--text);
       font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    button.primary {
-      width: 100%;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button.primary:hover {
-      background: var(--primary-hover);
-    }
-
-    button.ghost {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .switch-line {
-      margin-top: 14px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .switch-line button {
-      background: none;
-      border: none;
-      color: var(--primary);
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0 4px;
-      text-decoration: underline;
-    }
-
-    .add-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    .add-row input {
-      flex: 1;
-    }
-
-    .add-row button {
-      width: auto;
-      white-space: nowrap;
-    }
-
-    .company-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .company-item:last-child {
-      border-bottom: none;
     }
 
     .msg {
       min-height: 22px;
       margin-bottom: 12px;
       font-size: 0.92rem;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .err { color: var(--danger); }
     .ok { color: var(--ok); }
 
-    .notice {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 20px;
-    }
+    h1, h2, h3, h4 { margin-top: 0; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="topbar">
-      <div class="brand">Hlídač</div>
-      <div class="nav-pills" id="guest-nav">
-        <button type="button" class="pill active" id="nav-login">Přihlášení</button>
-        <button type="button" class="pill" id="nav-register">Vytvoření účtu</button>
+    <header class="topbar">
+      <div class="brand" id="brand-home">Hlídač veřejných zakázek</div>
+      <div class="nav-actions" id="guest-actions">
+        <button type="button" class="btn-secondary" id="open-register-btn">Vytvořit účet</button>
+        <button type="button" class="btn-primary" id="open-login-btn">Přihlásit</button>
       </div>
-      <div id="user-nav" style="display:none; align-items:center; gap:10px;">
-        <span id="user-email" style="font-size:0.9rem; color:var(--muted);"></span>
-        <button type="button" class="ghost" id="btn-logout">Odhlásit</button>
+      <div class="nav-actions" id="auth-actions" style="display:none;">
+        <span id="current-user-email" class="muted" style="font-size:0.88rem;"></span>
+        <button type="button" class="btn-secondary" id="logout-btn">Odhlásit</button>
       </div>
-    </div>
+    </header>
 
     <div id="status" class="msg"></div>
 
-    <!-- Samostatná stránka / pohled: Přihlášení -->
-    <section id="view-login" class="card">
+    <!-- ÚVODNÍ LANDING STRÁNKA PŘED PŘIHLÁŠENÍM -->
+    <section id="view-landing">
+      <div class="card">
+        <span class="badge">Pro firmy, které dodávají státu a samosprávě</span>
+        <h1 style="margin-top:10px;">Ať vám žádná veřejná zakázka z vašeho oboru neuteče</h1>
+        <p class="muted">
+          Hlídač každý den projde nově vyhlášené zakázky, vybere ty, které sedí vašemu oboru a regionu,
+          a AI v pár větách vysvětlí, co zadavatel chce a kde jsou háčky.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+          <button type="button" class="btn-primary" id="landing-login-cta">Přihlásit</button>
+          <button type="button" class="btn-secondary" id="landing-trial-cta">14 dní zdarma, pak 2 099 Kč/měsíc</button>
+        </div>
+        <p class="muted" style="font-size:0.85rem; margin-top:10px; margin-bottom:0;">
+          Data z Věstníku veřejných zakázek, NEN a E-ZAK · Bez platební karty · Zrušíte kdykoli
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Ranní souhrn (ukázka)</h3>
+        <p class="muted">3 nové zakázky pro váš profil. Nejlepší shoda:</p>
+        <div class="tender-row">
+          <span class="badge badge-good">94 % shoda</span>
+          <h4 style="margin:8px 0 4px;">Dodávka a implementace elektronické spisové služby a digitálního archivu</h4>
+          <div class="muted" style="font-size:0.9rem;">Jihomoravský · 18,4 mil. Kč · do 19. 1. 2027</div>
+        </div>
+        <div class="tender-row" style="margin-bottom:0;">
+          <span class="badge badge-good">87 % shoda</span>
+          <h4 style="margin:8px 0 4px;">Rámcová dohoda na vývoj a podporu webových aplikací resortu</h4>
+          <div class="muted" style="font-size:0.9rem;">Praha · 74,5 mil. Kč · do 8. 2. 2027</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h4>1. Popište svou firmu</h4>
+          <p class="muted" style="margin-bottom:0;">Zadáte IČO, obor a kraje, ve kterých chcete soutěžit. Zabere to dvě minuty.</p>
+        </div>
+        <div class="card">
+          <h4>2. Dostanete seřazený přehled</h4>
+          <p class="muted" style="margin-bottom:0;">Každá zakázka má procento shody s profilem. Nemusíte číst desítky oznámení.</p>
+        </div>
+        <div class="card">
+          <h4>3. Přečtete si AI rozbor</h4>
+          <p class="muted" style="margin-bottom:0;">O co jde, jaká je kvalifikace a kde číhají rizika. Za minutu víte, jestli se vyplatí nabídku psát.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Ceník – 14 dní zdarma, pak 2 099 Kč/měsíc</h3>
+        <p class="muted">
+          Prvních 14 dní je zdarma na vyzkoušení, poté <strong>2 099 Kč/měsíc</strong> bez závazků.
+          Kliknutím na tlačítko níže se přihlásíte a po přihlášení si nabídku rozkliknete.
+        </p>
+        <button type="button" class="btn-primary" id="pricing-login-btn">Přihlásit a vyzkoušet</button>
+      </div>
+    </section>
+
+    <!-- PŘIHLÁŠENÍ -->
+    <section id="view-login" class="card" style="display:none;">
       <h2>Přihlášení</h2>
-      <p class="sub">Přihlas se svým e-mailem a heslem.</p>
+      <p class="muted">Přihlas se svým e-mailem a heslem.</p>
       <form id="login-form">
         <div class="field">
           <label for="login-email">E-mail</label>
@@ -257,55 +299,149 @@
             <button type="button" class="toggle-pw" data-target="login-password">Zobrazit</button>
           </div>
         </div>
-        <button type="submit" class="primary">Přihlásit se</button>
+        <button type="submit" class="btn-primary" style="width:100%;">Přihlásit se</button>
       </form>
-      <div class="switch-line">
-        Ještě nemáš účet?
-        <button type="button" id="go-register">Vytvořit účet</button>
-      </div>
+      <p class="muted" style="text-align:center; margin-top:14px; margin-bottom:0;">
+        Nemáš účet? <button type="button" id="switch-to-register" class="btn-secondary">Vytvořit účet</button>
+      </p>
     </section>
 
-    <!-- Samostatná stránka / pohled: Vytvoření účtu -->
+    <!-- VYTVOŘENÍ ÚČTU -->
     <section id="view-register" class="card" style="display:none;">
       <h2>Vytvoření účtu</h2>
-      <p class="sub">Zadej svůj e-mail a zvol si heslo (alespoň 6 znaků).</p>
+      <p class="muted">Zadej svůj e-mail a heslo (alespoň 6 znaků).</p>
       <form id="register-form">
         <div class="field">
           <label for="reg-email">E-mail</label>
           <input id="reg-email" type="email" autocomplete="email" placeholder="vas@email.cz" required />
         </div>
         <div class="field">
-          <label for="reg-password">Vytvořit heslo</label>
+          <label for="reg-password">Heslo</label>
           <div class="pw-wrap">
             <input id="reg-password" type="password" autocomplete="new-password" placeholder="Minimálně 6 znaků" minlength="6" required />
             <button type="button" class="toggle-pw" data-target="reg-password">Zobrazit</button>
           </div>
         </div>
-        <button type="submit" class="primary">Vytvořit účet</button>
+        <button type="submit" class="btn-primary" style="width:100%;">Vytvořit účet</button>
       </form>
-      <div class="switch-line">
-        Už účet máš?
-        <button type="button" id="go-login">Přihlásit se</button>
-      </div>
+      <p class="muted" style="text-align:center; margin-top:14px; margin-bottom:0;">
+        Už máš účet? <button type="button" id="switch-to-login" class="btn-secondary">Přihlásit se</button>
+      </p>
     </section>
 
-    <!-- Samostatná stránka / pohled: Přihlášená aplikace -->
+    <!-- APLIKACE PO PŘIHLÁŠENÍ (4 OBRAZOVKY + ROZKLIKNUTÍ NABÍDKY 14 DNÍ ZDARMA / 2099 KČ) -->
     <section id="view-app" style="display:none;">
       <div class="card">
-        <h3>Přidat firmu</h3>
-        <form id="add-form" class="add-row">
-          <input id="company-name" type="text" placeholder="Název firmy" required />
-          <button type="submit" class="primary">Uložit</button>
-        </form>
+        <div class="screen-tabs" style="margin-bottom:14px;">
+          <button type="button" class="btn-secondary active" data-screen="1">OBRAZOVKA 1 · Úvod</button>
+          <button type="button" class="btn-secondary" data-screen="2">OBRAZOVKA 2 · Profil</button>
+          <button type="button" class="btn-secondary" data-screen="3">OBRAZOVKA 3 · Zakázky</button>
+          <button type="button" class="btn-secondary" data-screen="4">OBRAZOVKA 4 · Detail</button>
+        </div>
+
+        <div class="offer-box">
+          <button type="button" class="btn-primary" id="toggle-offer-btn">
+            14 dní zdarma, pak 2 099 Kč/měsíc – rozkliknout
+          </button>
+          <div id="offer-panel" style="display:none; margin-top:14px;">
+            <p class="muted" style="margin-top:0;">
+              Zvolil jsi nabídku <strong>14 dní zdarma, pak 2 099 Kč/měsíc</strong>. Teprve zde zadej název firmy a IČO:
+            </p>
+            <form id="offer-company-form">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="offer-company-name">Název firmy</label>
+                  <input id="offer-company-name" type="text" placeholder="Např. Datová továrna s.r.o." required />
+                </div>
+                <div class="field">
+                  <label for="offer-company-ico">IČO</label>
+                  <input id="offer-company-ico" type="text" placeholder="Např. 12345679" required />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary">Aktivovat a uložit firmu</button>
+            </form>
+          </div>
+        </div>
       </div>
 
-      <div class="card">
-        <h3>Seznam firem</h3>
-        <div id="companies-list">Načítám...</div>
+      <!-- OBRAZOVKA 1: Úvod -->
+      <div id="screen-1" class="card">
+        <h2>OBRAZOVKA 1 · Úvod</h2>
+        <p class="muted">
+          Ať vám žádná veřejná zakázka z vašeho oboru neuteče. Hlídač denně prochází nově vyhlášené zakázky
+          z Věstníku veřejných zakázek, NEN a E-ZAK.
+        </p>
+        <div class="tender-row">
+          <span class="badge badge-good">94 %</span>
+          <h4 style="margin:6px 0;">Dodávka a implementace elektronické spisové služby a digitálního archivu</h4>
+          <div class="muted" style="font-size:0.9rem;">Jihomoravský · 18,4 mil. Kč · do 19. 1. 2027</div>
+        </div>
+        <div class="tender-row" style="margin-bottom:0;">
+          <span class="badge badge-good">87 %</span>
+          <h4 style="margin:6px 0;">Rámcová dohoda na vývoj a podporu webových aplikací resortu</h4>
+          <div class="muted" style="font-size:0.9rem;">Praha · 74,5 mil. Kč · do 8. 2. 2027</div>
+        </div>
+      </div>
+
+      <!-- OBRAZOVKA 2: Profil -->
+      <div id="screen-2" class="card" style="display:none;">
+        <h2>OBRAZOVKA 2 · Profil</h2>
+        <p class="muted">
+          Ukázkový profil: <strong>Datová továrna s.r.o.</strong> · IČO 12345679 · IT a software · 3 kraje · Denně v 7:00.
+          Vlastní firmu a IČO vyplníš po rozkliknutí volby <strong>14 dní zdarma, pak 2 099 Kč/měsíc</strong> výše.
+        </p>
+        <div id="saved-companies-box"></div>
+      </div>
+
+      <!-- OBRAZOVKA 3: Zakázky -->
+      <div id="screen-3" class="card" style="display:none;">
+        <h2>OBRAZOVKA 3 · Zakázky pro váš profil</h2>
+        <p class="muted">5 z 5 zakázek · řazeno podle shody (ukázkový režim)</p>
+        <div class="tender-row">
+          <span class="badge badge-good">94 % shoda</span>
+          <h4 style="margin:6px 0;">Dodávka a implementace elektronické spisové služby a digitálního archivu</h4>
+          <div class="muted" style="font-size:0.9rem;">Statutární město Brno · Jihomoravský · 18,4 mil. Kč · do 19. 1. 2027</div>
+        </div>
+        <div class="tender-row">
+          <span class="badge badge-good">87 % shoda</span>
+          <h4 style="margin:6px 0;">Rámcová dohoda na vývoj a podporu webových aplikací resortu</h4>
+          <div class="muted" style="font-size:0.9rem;">Ministerstvo vnitra ČR · Praha · 74,5 mil. Kč · do 8. 2. 2027</div>
+        </div>
+        <div class="tender-row">
+          <span class="badge">49 % shoda</span>
+          <h4 style="margin:6px 0;">Rekonstrukce mostu ev. č. 3868-3 přes řeku Svratku v Tišnově</h4>
+          <div class="muted" style="font-size:0.9rem;">Správa a údržba silnic Jihomoravského kraje, p. o. · Jihomoravský · 46,8 mil. Kč</div>
+        </div>
+        <div class="tender-row">
+          <span class="badge">26 % shoda</span>
+          <h4 style="margin:6px 0;">Komplexní úklid a údržba budov Krajského úřadu Plzeňského kraje</h4>
+          <div class="muted" style="font-size:0.9rem;">Plzeňský kraj · Plzeňský · 8,2 mil. Kč</div>
+        </div>
+        <div class="tender-row" style="margin-bottom:0;">
+          <span class="badge">24 % shoda</span>
+          <h4 style="margin:6px 0;">Dodávky zdravotnického spotřebního materiálu: infuzní sety a jednorázové pomůcky</h4>
+          <div class="muted" style="font-size:0.9rem;">Fakultní nemocnice Olomouc · Olomoucký · 12,9 mil. Kč</div>
+        </div>
+      </div>
+
+      <!-- OBRAZOVKA 4: Detail -->
+      <div id="screen-4" class="card" style="display:none;">
+        <h2>OBRAZOVKA 4 · Detail zakázky a AI rozbor</h2>
+        <p><span class="badge badge-good">94 % Silná shoda</span> · Evid. č. Z2026-047318</p>
+        <h3>Dodávka a implementace elektronické spisové služby a digitálního archivu</h3>
+        <p class="muted">Statutární město Brno · Předpokládaná hodnota: 18 400 000 Kč bez DPH · Termín nabídek: 19. 1. 2027 v 12:00</p>
+        <h4>O co jde</h4>
+        <p class="muted">
+          Magistrát hledá dodavatele nové spisové služby včetně digitálního archivu. Součástí je migrace dat ze stávajícího
+          systému (cca 4,2 milionu dokumentů a spisů), školení úředníků a pětiletá podpora provozu.
+        </p>
+        <h4>Rizika a háčky</h4>
+        <p class="muted" style="margin-bottom:0;">
+          Vysoké riziko: smluvní pokuta za prodlení s migrací bez stropu (0,1 % denně). Střední riziko: povinné demo na
+          reálných datech a fixní cena podpory na 5 let.
+        </p>
       </div>
     </section>
-
-    <p class="notice">Upozornění: Data v aplikaci Hlídač jsou zobrazena bez záruky bezchybnosti.</p>
   </div>
 
   <script>
@@ -314,15 +450,15 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const statusEl = document.getElementById("status");
+    const viewLanding = document.getElementById("view-landing");
     const viewLogin = document.getElementById("view-login");
     const viewRegister = document.getElementById("view-register");
     const viewApp = document.getElementById("view-app");
-    const guestNav = document.getElementById("guest-nav");
-    const userNav = document.getElementById("user-nav");
-    const userEmailEl = document.getElementById("user-email");
-    const navLogin = document.getElementById("nav-login");
-    const navRegister = document.getElementById("nav-register");
-    const listEl = document.getElementById("companies-list");
+    const guestActions = document.getElementById("guest-actions");
+    const authActions = document.getElementById("auth-actions");
+    const currentUserEmail = document.getElementById("current-user-email");
+    const offerPanel = document.getElementById("offer-panel");
+    const savedCompaniesBox = document.getElementById("saved-companies-box");
 
     let currentUser = null;
 
@@ -331,42 +467,48 @@
       statusEl.className = "msg " + (isErr ? "err" : "ok");
     }
 
-    function showRoute(route) {
+    function showView(name) {
       if (currentUser) {
+        viewLanding.style.display = "none";
         viewLogin.style.display = "none";
         viewRegister.style.display = "none";
         viewApp.style.display = "block";
-        guestNav.style.display = "none";
-        userNav.style.display = "flex";
+        guestActions.style.display = "none";
+        authActions.style.display = "flex";
         return;
       }
 
-      userNav.style.display = "none";
-      guestNav.style.display = "flex";
+      authActions.style.display = "none";
+      guestActions.style.display = "flex";
+      viewLanding.style.display = name === "landing" ? "block" : "none";
+      viewLogin.style.display = name === "login" ? "block" : "none";
+      viewRegister.style.display = name === "register" ? "block" : "none";
       viewApp.style.display = "none";
-
-      const isRegister = route === "register";
-      viewLogin.style.display = isRegister ? "none" : "block";
-      viewRegister.style.display = isRegister ? "block" : "none";
-      navLogin.classList.toggle("active", !isRegister);
-      navRegister.classList.toggle("active", isRegister);
     }
 
-    function navigateTo(route) {
-      location.hash = "#" + route;
-      showRoute(route);
+    function showScreen(num) {
+      [1, 2, 3, 4].forEach((n) => {
+        document.getElementById("screen-" + n).style.display = Number(num) === n ? "block" : "none";
+      });
+      document.querySelectorAll("[data-screen]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.screen) === Number(num));
+      });
     }
 
-    navLogin.onclick = () => navigateTo("login");
-    navRegister.onclick = () => navigateTo("register");
-    document.getElementById("go-register").onclick = () => navigateTo("register");
-    document.getElementById("go-login").onclick = () => navigateTo("login");
+    document.getElementById("brand-home").onclick = () => {
+      if (!currentUser) showView("landing");
+      else showScreen(1);
+    };
+    document.getElementById("open-login-btn").onclick = () => showView("login");
+    document.getElementById("open-register-btn").onclick = () => showView("register");
+    document.getElementById("landing-login-cta").onclick = () => showView("login");
+    document.getElementById("landing-trial-cta").onclick = () => showView("login");
+    document.getElementById("pricing-login-btn").onclick = () => showView("login");
+    document.getElementById("switch-to-register").onclick = () => showView("register");
+    document.getElementById("switch-to-login").onclick = () => showView("login");
 
-    window.addEventListener("hashchange", () => {
-      const hash = location.hash.replace("#", "");
-      if (hash === "register" || hash === "login") {
-        showRoute(hash);
-      }
+    document.querySelectorAll("[data-screen]").forEach((btn) => {
+      btn.addEventListener("click", () => showScreen(btn.dataset.screen));
     });
 
     document.querySelectorAll(".toggle-pw").forEach((btn) => {
@@ -377,6 +519,43 @@
         btn.textContent = show ? "Skrýt" : "Zobrazit";
       });
     });
+
+    document.getElementById("toggle-offer-btn").onclick = () => {
+      offerPanel.style.display = offerPanel.style.display === "none" ? "block" : "none";
+    };
+
+    document.getElementById("offer-company-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("offer-company-name").value.trim();
+      const ico = document.getElementById("offer-company-ico").value.trim();
+      if (!name || !ico) return;
+
+      const { error } = await db.from("companies").insert([{ name, ico }]);
+      if (error) {
+        setMsg(error.message, true);
+      } else {
+        e.target.reset();
+        setMsg("Nabídka 14 dní zdarma (pak 2 099 Kč/měsíc) zvolena a údaje o firmě uloženy.");
+        loadCompanies();
+      }
+    };
+
+    async function loadCompanies() {
+      const { data, error } = await db.from("companies").select("*");
+      if (error) {
+        savedCompaniesBox.innerHTML = `<p class="err">${error.message}</p>`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        savedCompaniesBox.innerHTML = "";
+        return;
+      }
+      savedCompaniesBox.innerHTML = "<h4>Uložené firmy</h4>" + data.map((row) => {
+        const name = row.name || row.nazev || "";
+        const ico = row.ico ? ` · IČO ${row.ico}` : "";
+        return `<div class="tender-row">${name || JSON.stringify(row)}${ico}</div>`;
+      }).join("");
+    }
 
     document.getElementById("login-form").onsubmit = async (e) => {
       e.preventDefault();
@@ -399,56 +578,27 @@
       } else if (data.session) {
         setMsg("Účet byl vytvořen a jsi přihlášen.");
       } else {
-        setMsg("Účet byl vytvořen. Pokud máš v Supabase zapnuté potvrzení e-mailu, zkontroluj schránku.");
-        navigateTo("login");
+        setMsg("Účet byl vytvořen. Zkontroluj případně e-mail a přihlas se.");
+        showView("login");
       }
     };
 
-    document.getElementById("btn-logout").onclick = async () => {
+    document.getElementById("logout-btn").onclick = async () => {
       await db.auth.signOut();
+      offerPanel.style.display = "none";
       setMsg("Byl jsi odhlášen.");
-      navigateTo("login");
+      showView("landing");
     };
-
-    document.getElementById("add-form").onsubmit = async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("company-name");
-      const name = input.value.trim();
-      if (!name) return;
-      const { error } = await db.from("companies").insert([{ name }]);
-      if (error) setMsg(error.message, true);
-      else {
-        input.value = "";
-        setMsg("Firma uložena.");
-        loadCompanies();
-      }
-    };
-
-    async function loadCompanies() {
-      const { data, error } = await db.from("companies").select("*");
-      if (error) {
-        listEl.innerHTML = `<p class="err">${error.message}</p>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        listEl.innerHTML = "<p style='color:var(--muted)'>Zatím tu nejsou žádné firmy.</p>";
-        return;
-      }
-      listEl.innerHTML = data.map((row) => {
-        const label = row.name || row.title || row.nazev || JSON.stringify(row);
-        return `<div class="company-item"><span>${label}</span></div>`;
-      }).join("");
-    }
 
     db.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
       if (currentUser) {
-        userEmailEl.textContent = currentUser.email;
-        showRoute("app");
+        currentUserEmail.textContent = currentUser.email;
+        showView("app");
+        showScreen(1);
         loadCompanies();
       } else {
-        const hash = location.hash.replace("#", "");
-        showRoute(hash === "register" ? "register" : "login");
+        showView("landing");
       }
     });
   </script>
