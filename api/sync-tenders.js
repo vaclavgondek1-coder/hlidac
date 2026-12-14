@@ -1,241 +1,166 @@
-import { createClient } from "@supabase/supabase-js";
+const { createClient } = require('@supabase/supabase-js');
 
-function shortenText(text, maxLen = 190) {
-  const clean = String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  if (clean.length <= maxLen) return clean;
-  return clean.slice(0, maxLen).trim().replace(/\s+\S*$/, "") + "…";
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const CRON_SECRET = process.env.CRON_SECRET;
+
+function mapCategory(cpv) {
+  const code = String(cpv || '');
+  if (code.startsWith('09') || code.startsWith('34') || code.startsWith('60')) return 'Doprava, paliva a logistika';
+  if (code.startsWith('45')) return 'Stavebnictví a rekonstrukce';
+  if (code.startsWith('72') || code.startsWith('48') || code.startsWith('30')) return 'IT, software a hardware';
+  if (code.startsWith('77') || code.startsWith('90')) return 'Úklid, zeleň a facility';
+  if (code.startsWith('33') || code.startsWith('85')) return 'Zdravotnictví a sociální péče';
+  return 'Dodávky a technika';
 }
 
-function decodeXml(str) {
-  return String(str || "")
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
+function mapRegion(nuts) {
+  const n = String(nuts || '').toUpperCase();
+  if (n.startsWith('CZ01')) return 'Praha';
+  if (n.startsWith('CZ02')) return 'Středočeský';
+  if (n.startsWith('CZ031')) return 'Jihočeský';
+  if (n.startsWith('CZ032')) return 'Plzeňský';
+  if (n.startsWith('CZ041')) return 'Karlovarský';
+  if (n.startsWith('CZ042')) return 'Ústecký';
+  if (n.startsWith('CZ051')) return 'Liberecký';
+  if (n.startsWith('CZ052')) return 'Královéhradecký';
+  if (n.startsWith('CZ053')) return 'Pardubický';
+  if (n.startsWith('CZ063')) return 'Vysočina';
+  if (n.startsWith('CZ064')) return 'Jihomoravský';
+  if (n.startsWith('CZ071')) return 'Olomoucký';
+  if (n.startsWith('CZ072')) return 'Zlínský';
+  if (n.startsWith('CZ08')) return 'Moravskoslezský';
+  return 'ČR';
 }
 
-function extractTag(xml, tagNames) {
-  for (const tag of tagNames) {
-    const regex = new RegExp(`<(?:[a-zA-Z0-9_]+:)?${tag}\\b[^>]*>([\\s\\S]*?)<\\/(?:[a-zA-Z0-9_]+:)?${tag}>`, "i");
-    const match = xml.match(regex);
-    if (match && match[1]) {
-      const val = decodeXml(match[1]);
-      if (val) return val;
-    }
+function pickCzechText(val) {
+  if (!val) return '';
+  if (typeof val === 'string') return val;
+  if (Array.isArray(val)) return pickCzechText(val[0]);
+  if (typeof val === 'object') {
+    if (val.ces) return pickCzechText(val.ces);
+    if (val.cs) return pickCzechText(val.cs);
+    if (val.eng) return pickCzechText(val.eng);
+    const firstKey = Object.keys(val)[0];
+    return firstKey ? pickCzechText(val[firstKey]) : '';
   }
-  return "";
+  return String(val);
 }
 
-function detectCategory(title, cpv) {
-  const t = `${title} ${cpv}`.toLowerCase();
-  if (cpv.startsWith("45") || /stavb|rekonstrukc|oprav|silnic|most|budov|zateplen|kanalizac/.test(t)) return "Stavební práce";
-  if (cpv.startsWith("48") || cpv.startsWith("72") || cpv.startsWith("30") || /software|it |informační systém|server|licenc|kyber|web|aplikac/.test(t)) return "IT a software";
-  if (cpv.startsWith("33") || /zdravotn|léčiv|nemocnic|přístroj|laborato|infuz/.test(t)) return "Zdravotnický materiál";
-  if (cpv.startsWith("90") || /úklid|zeleň|odpad|údržb|sekání|ostraha|facility/.test(t)) return "Úklid, zeleň a facility";
-  if (cpv.startsWith("60") || cpv.startsWith("34") || cpv.startsWith("09") || /doprav|vozidl|autobus|naft|paliv|logistik/.test(t)) return "Doprava, paliva a logistika";
-  if (cpv.startsWith("79") || cpv.startsWith("80") || /poradenstv|školení|právní|audit|projektov/.test(t)) return "Poradenství a školení";
-  if (cpv.startsWith("55") || cpv.startsWith("15") || /stravován|potravin|catering/.test(t)) return "Potraviny a catering";
-  return "Veřejná zakázka";
-}
+async function fetchCzechTendersFromTED() {
+  const response = await fetch('https://api.ted.europa.eu/v3/notices/search', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      query: 'place-of-performance = CZE AND notice-type = cn-standard',
+      fields: [
+        'publication-number',
+        'notice-title',
+        'buyer-name',
+        'classification-cpv',
+        'place-of-performance',
+        'estimated-value-proc',
+        'estimated-value-cur-proc',
+        'deadline-receipt-request',
+        'procedure-type',
+        'description-proc'
+      ],
+      limit: 50,
+      scope: 'ACTIVE'
+    })
+  });
 
-function formatPrice(rawVal, currency = "Kč") {
-  if (!rawVal) return "Neuvedena";
-  const num = Number(String(rawVal).replace(/\s+/g, "").replace(",", "."));
-  if (Number.isNaN(num) || num <= 0) return String(rawVal);
-  return `${Math.round(num).toLocaleString("cs-CZ")} ${currency} bez DPH`;
-}
-
-// Veřejné XML profily zadavatelů dle vyhlášky č. 345/2023 Sb.
-const PUBLIC_XML_PROFILES = [
-  {
-    name: "Statutární město Brno",
-    region: "Jihomoravský",
-    xmlUrl: "https://ezak.brno.cz/profile_display_2.xml",
-    fallbackUrl: "https://ezak.brno.cz"
-  },
-  {
-    name: "Jihomoravský kraj",
-    region: "Jihomoravský",
-    xmlUrl: "https://zakazky.krajbezkorupce.cz/profile_display_2.xml",
-    fallbackUrl: "https://zakazky.krajbezkorupce.cz"
-  },
-  {
-    name: "Středočeský kraj",
-    region: "Středočeský",
-    xmlUrl: "https://zakazky.kr-stredocesky.cz/profile_display_2.xml",
-    fallbackUrl: "https://zakazky.kr-stredocesky.cz"
-  },
-  {
-    name: "Moravskoslezský kraj",
-    region: "Moravskoslezský",
-    xmlUrl: "https://zakazky.msk.cz/profile_display_2.xml",
-    fallbackUrl: "https://zakazky.msk.cz"
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`TED API error ${response.status}: ${errText}`);
   }
-];
 
-async function fetchProfileTenders(profile) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7000);
+  const data = await response.json();
+  const notices = data.notices || [];
 
-  try {
-    const resp = await fetch(profile.xmlUrl, {
-      signal: controller.signal,
-      headers: { "User-Agent": "HlidacZakazekBot/1.0 (+https://hlidac-three.vercel.app)" }
-    });
-    clearTimeout(timeout);
+  return notices.map((n) => {
+    const pubNum = n['publication-number'] || `ted-${Math.random().toString(36).slice(2, 10)}`;
+    const title = pickCzechText(n['notice-title']) || `Veřejná zakázka ${pubNum}`;
+    const buyer = pickCzechText(n['buyer-name']) || 'Veřejný zadavatel ČR';
+    const cpvRaw = Array.isArray(n['classification-cpv']) ? n['classification-cpv'][0] : n['classification-cpv'];
+    const cpvCode = cpvRaw ? String(cpvRaw) : 'Neuvedeno';
+    const nutsRaw = Array.isArray(n['place-of-performance']) ? n['place-of-performance'][0] : n['place-of-performance'];
+    const desc = pickCzechText(n['description-proc']) || title;
 
-    if (!resp.ok) return [];
-    const xml = await resp.text();
+    const valNum = Array.isArray(n['estimated-value-proc']) ? n['estimated-value-proc'][0] : n['estimated-value-proc'];
+    const valCur = Array.isArray(n['estimated-value-cur-proc']) ? n['estimated-value-cur-proc'][0] : (n['estimated-value-cur-proc'] || 'CZK');
+    const estimatedValue = valNum
+      ? `${Number(valNum).toLocaleString('cs-CZ')} ${valCur} bez DPH`
+      : 'Neuvedeno v oznámení';
 
-    const authority = extractTag(xml, ["nazev_zadavatele", "nazev", "ZadavatelUredniNazev"]) || profile.name;
-    const zakazkaMatches = xml.match(/<(?:[a-zA-Z0-9_]+:)?zakazka\b[^>]*>[\s\S]*?<\/(?:[a-zA-Z0-9_]+:)?zakazka>/gi) || [];
-
-    const items = [];
-    for (const block of zakazkaMatches.slice(0, 15)) {
-      const code = extractTag(block, ["kod_vz", "evidencni_cislo", "id_vz", "kod"]);
-      const title = extractTag(block, ["nazev_vz", "nazev", "predmet"]);
-      const state = extractTag(block, ["stav_vz", "stav"]);
-
-      // Přeskočit dávno zrušené nebo ukončené, pokud jsou označené jako ukončené
-      if (/ukončen|zrušen/i.test(state)) continue;
-      if (!title) continue;
-
-      const rawPrice = extractTag(block, ["predpokladana_hodnota", "hodnota_vz", "cena_bez_dph", "hodnota"]);
-      const deadlineRaw = extractTag(block, ["lhuta_nabidek", "datum_ukonceni", "konec_lhuty", "lhuta"]);
-      const procedure = extractTag(block, ["druh_rizeni", "typ_rizeni", "postup"]) || "Veřejná zakázka dle ZZVZ";
-      const cpv = extractTag(block, ["cpv", "hlavni_cpv", "kod_cpv"]);
-      const desc = extractTag(block, ["popis", "poznamka", "predmet_podrobne"]) || title;
-      const url = extractTag(block, ["url_vz", "odkaz", "url"]) || profile.fallbackUrl;
-
-      let deadlineIso = null;
-      if (deadlineRaw) {
-        const parsed = new Date(deadlineRaw);
-        if (!Number.isNaN(parsed.getTime())) {
-          deadlineIso = parsed.toISOString();
-        }
+    const rawDeadline = Array.isArray(n['deadline-receipt-request']) ? n['deadline-receipt-request'][0] : n['deadline-receipt-request'];
+    let deadlineAt = null;
+    if (rawDeadline) {
+      const parsedDate = new Date(rawDeadline);
+      if (!isNaN(parsedDate.getTime())) {
+        deadlineAt = parsedDate.toISOString();
       }
-
-      const estimatedValue = formatPrice(rawPrice);
-      const category = detectCategory(title, cpv);
-      const externalId = code
-        ? `xml-${profile.region}-${code}`.toLowerCase().replace(/[^a-z0-9-_]/g, "-")
-        : `xml-${profile.region}-${Buffer.from(title).toString("base64").slice(0, 18)}`;
-
-      items.push({
-        external_id: externalId,
-        title: shortenText(title, 160),
-        authority: shortenText(authority, 120),
-        category,
-        region: profile.region,
-        summary: shortenText(desc, 220),
-        source_url: url.startsWith("http") ? url : profile.fallbackUrl,
-        estimated_value: estimatedValue,
-        deadline_at: deadlineIso,
-        procedure_type: shortenText(procedure, 100),
-        cpv_code: cpv || "Neuveden",
-        detailed_summary: `Předmět zakázky: ${desc}\n\nZadavatel: ${authority} (${profile.region}).\nDruh řízení: ${procedure}.\nPředpokládaná hodnota: ${estimatedValue}.`,
-        requirements: "Kvalifikační a technické požadavky jsou specifikovány v zadávací dokumentaci na profilu zadavatele (základní a profesní způsobilost dle §§ 74–77 ZZVZ).",
-        risks: "Ověřte lhůtu pro podání nabídek, povinnost prohlídky místa plnění a případné smluvní pokuty v návrhu smlouvy na profilu zadavatele."
-      });
     }
-    return items;
-  } catch {
-    clearTimeout(timeout);
-    return [];
-  }
-}
 
-export default async function handler(req, res) {
-  const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.authorization || "";
-    const querySecret = req.query?.secret || "";
-    if (auth !== `Bearer ${secret}` && querySecret !== secret) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-  }
+    const procRaw = Array.isArray(n['procedure-type']) ? n['procedure-type'][0] : n['procedure-type'];
+    const procedureType = procRaw === 'open' ? 'Otevřené řízení' : (procRaw ? String(procRaw) : 'Nadlimitní řízení (TED)');
 
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !serviceKey) {
-    return res.status(500).json({ error: "Chybí proměnné prostředí Supabase na Vercelu." });
-  }
-
-  const db = createClient(supabaseUrl, serviceKey);
-
-  const results = await Promise.all(PUBLIC_XML_PROFILES.map(fetchProfileTenders));
-  const fetchedRows = results.flat();
-
-  // Doplnit bohatá data i ke 3 základním záznamům pro jistotu, kdyby některý XML profil dočasně neodpověděl
-  const seedRows = [
-    {
-      external_id: "nen-neratovice-2026",
-      title: "Péče o veřejnou zeleň v Neratovicích 2026",
-      authority: "Město Neratovice",
-      category: "Úklid, zeleň a facility",
-      region: "Středočeský",
-      summary: "Pravidelná údržba městské zeleně, sečení trávníků a péče o porosty na území města Neratovice v průběhu roku 2026.",
-      source_url: "https://nen.nipez.cz/profily-zadavatelu-platne/detail-profilu/Neratovice/zahajene-zakazky",
-      estimated_value: "4 850 000 Kč bez DPH",
-      deadline_at: "2027-01-25T10:00:00Z",
-      procedure_type: "Zjednodušené podlimitní řízení",
-      cpv_code: "77310000-6 Zakládání a údržba zelených ploch",
-      detailed_summary: "Předmětem veřejné zakázky je komplexní celoroční údržba veřejné zeleně na území města Neratovice, včetně sečení trávníků, ořezu dřevin, údržby záhonů a odvozu bioodpadu.",
-      requirements: "• Výpis z OR a základní způsobilost (§ 74 ZZVZ)\n• Živnostenské oprávnění pro údržbu zeleně\n• Minimálně 2 reference na údržbu městské zeleně za poslední 3 roky v hodnotě alespoň 2 mil. Kč bez DPH",
-      risks: "• Smluvní pokuta za nedodržení harmonogramu seče v hlavní sezóně (květen–srpen)\n• Povinnost reagovat na havarijní stavy dřevin do 24 hodin"
-    },
-    {
-      external_id: "nen-mo-n006-26",
-      title: "Ventily – veřejná zakázka uveřejněná ve Věstníku NEN",
-      authority: "Ministerstvo obrany",
-      category: "Dodávky a technika",
-      region: "ČR",
-      summary: "Veřejná zakázka zveřejněná ve Věstníku NEN pod evidenčním číslem N006/26 na dodávku speciálních průmyslových ventilů.",
-      source_url: "https://nen.nipez.cz/vestnik",
-      estimated_value: "6 200 000 Kč bez DPH",
-      deadline_at: "2027-01-30T11:00:00Z",
-      procedure_type: "Otevřené řízení",
-      cpv_code: "42131000-6 Kohouty, ventily a podobná zařízení",
-      detailed_summary: "Dodávka tlakových a regulačních ventilů pro technická zařízení resortu obrany včetně certifikace jakosti, technické dokumentace v českém jazyce a záručního servisu 36 měsíců.",
-      requirements: "• Základní a profesní způsobilost dle ZZVZ\n• Doložení technických listů a certifikátů shody (CE / ČSN EN)\n• Záruka minimálně 36 měsíců od předání",
-      risks: "• Přísné přejímací řízení a kontrola jakosti při dodání\n• Krátká dodací lhůta u vybraných položek (do 30 dnů od výzvy)"
-    },
-    {
-      external_id: "nen-hzs-hkk-n006-26-v00004182",
-      title: "Dodávka motorové nafty z RD pro HZS HKK na kalendářní rok 2026",
-      authority: "Hasičský záchranný sbor Královéhradeckého kraje",
-      category: "Doprava, paliva a logistika",
-      region: "Královéhradecký",
-      summary: "Postupná dodávka motorové nafty v průběhu roku v předpokládaném objemu 216 300 litrů pro stanice HZS v kraji.",
-      source_url: "https://nen.nipez.cz/profily-zadavatelu-platne/detail-profilu/VPSaSPSHolesov/uzavrene-zakazky/detail-zakazky/N006-26-V00004182",
-      estimated_value: "7 450 000 Kč bez DPH",
-      deadline_at: "2027-01-18T09:00:00Z",
-      procedure_type: "Zjednodušené podlimitní řízení",
-      cpv_code: "09134100-8 Motorová nafta",
-      detailed_summary: "Průběžné dodávky motorové nafty (ČSN EN 590, včetně zimní a arktické třídy) do vlastních čerpacích nádrží jednotlivých stanic HZS Královéhradeckého kraje na základě dílčích objednávek.",
-      requirements: "• Oprávnění k distribuci pohonných hmot a registrace u Celní správy ČR\n• Vlastní cisternová přeprava s cejchovaným průtokoměrem\n• Závoz do 48 hodin od objednání",
-      risks: "• Cena je vázána na týdenní vyhlašované ceny ČEPRO + pevná marže/sleva dodavatele\n• Vysoké sankce za dodání paliva nesplňujícího normu ČSN EN 590"
-    }
-  ];
-
-  const allRows = [...fetchedRows, ...seedRows];
-
-  const { error } = await db
-    .from("tenders")
-    .upsert(allRows, { onConflict: "external_id" });
-
-  if (error) {
-    return res.status(500).json({ error: error.message });
-  }
-
-  return res.status(200).json({
-    ok: true,
-    total_upserted: allRows.length,
-    fetched_from_xml: fetchedRows.length,
-    seed_updated: seedRows.length
+    return {
+      external_id: `ted-${pubNum}`,
+      title: title.slice(0, 250),
+      contracting_authority: buyer.slice(0, 200),
+      category: mapCategory(cpvCode),
+      region: mapRegion(nutsRaw),
+      summary: desc.slice(0, 320),
+      detailed_summary: desc,
+      estimated_value: estimatedValue,
+      deadline_at: deadlineAt,
+      procedure_type: procedureType,
+      cpv_code: cpvCode,
+      requirements: '• Kvalifikace dle zadávací dokumentace a ZZVZ (§ 73 a násl.)\n• Elektronické podání nabídky přes profil zadavatele',
+      risks: '• Zkontrolujte přesnou lhůtu pro podání nabídek a požadavky na jistotu či reference v dokumentaci',
+      source_url: `https://ted.europa.eu/cs/notice/-/detail/${pubNum}`
+    };
   });
 }
+
+module.exports = async function handler(req, res) {
+  if (CRON_SECRET) {
+    const authHeader = req.headers.authorization || '';
+    const querySecret = req.query && req.query.secret;
+    if (authHeader !== `Bearer ${CRON_SECRET}` && querySecret !== CRON_SECRET) {
+      return res.status(401).json({ ok: false, error: 'Unauthorized' });
+    }
+  }
+
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    return res.status(500).json({ ok: false, error: 'Missing Supabase credentials' });
+  }
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+  try {
+    const tenders = await fetchCzechTendersFromTED();
+
+    if (tenders.length > 0) {
+      const { error } = await supabase
+        .from('tenders')
+        .upsert(tenders, { onConflict: 'external_id' });
+
+      if (error) {
+        return res.status(500).json({ ok: false, error: error.message });
+      }
+    }
+
+    return res.status(200).json({
+      ok: true,
+      fetched_from_ted: tenders.length,
+      total_upserted: tenders.length
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+};
