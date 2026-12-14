@@ -146,7 +146,7 @@
 
     .filters-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
       padding: 14px;
@@ -232,6 +232,28 @@
     .btn-secondary:hover {
       border-color: var(--primary);
       background: #f8fafc;
+    }
+
+    .watch-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .watch-btn:hover {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .watch-btn.watched {
+      border-color: #d97706;
+      background: #fef3c7;
+      color: #92400e;
     }
 
     .card {
@@ -487,7 +509,7 @@
       </div>
     </section>
 
-    <!-- ZAKÁZKY (ŽIVÁ DATA ZE SUPABASE + FILTRY) -->
+    <!-- ZAKÁZKY (ŽIVÁ DATA ZE SUPABASE + FILTRY + SLEDOVÁNÍ) -->
     <section id="sec-tenders" class="card" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
         <h2 style="margin:0;">Veřejné zakázky</h2>
@@ -513,6 +535,14 @@
         </div>
 
         <div>
+          <label for="filter-watched">Sledované zakázky</label>
+          <select id="filter-watched" class="filter-select">
+            <option value="">Všechny zakázky</option>
+            <option value="watched" id="filter-watched-option">Jen sledované (0)</option>
+          </select>
+        </div>
+
+        <div>
           <label for="filter-search">Klíčové slovo</label>
           <input id="filter-search" type="text" placeholder="Např. zeleň, nafta, Brno..." />
         </div>
@@ -527,8 +557,9 @@
 
     <!-- PROFI DETAIL A ROZBOR ZAKÁZKY -->
     <section id="sec-detail" class="card" style="display:none;">
-      <div style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <button type="button" class="btn-secondary" id="back-to-tenders-btn">← Zpět na přehled zakázek</button>
+        <button type="button" class="watch-btn" id="detail-watch-btn">☆ Sledovat zakázku</button>
       </div>
 
       <p id="detail-badges">
@@ -704,6 +735,7 @@
   <script>
     const SUPABASE_URL = "https://awrimlyhilefvyfhareh.supabase.co";
     const SUPABASE_KEY = "sb_publishable_N8Mm6au1iFmN0taP74cpUQ_TWBBfOe9";
+    const WATCHED_STORAGE_KEY = "hlidac_watched_tenders_v1";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const statusEl = document.getElementById("status");
@@ -712,7 +744,10 @@
     const quickSearch = document.getElementById("quick-search");
     const filterCategoryEl = document.getElementById("filter-category");
     const filterRegionEl = document.getElementById("filter-region");
+    const filterWatchedEl = document.getElementById("filter-watched");
+    const filterWatchedOptionEl = document.getElementById("filter-watched-option");
     const filterSearchEl = document.getElementById("filter-search");
+    const detailWatchBtn = document.getElementById("detail-watch-btn");
     const buyAuthBox = document.getElementById("buy-auth-box");
     const buyCompanyBox = document.getElementById("buy-company-box");
     const buyUserEmail = document.getElementById("buy-user-email");
@@ -727,6 +762,7 @@
     let currentUser = null;
     let allTenders = [];
     let visibleTenders = [];
+    let activeDetailTender = null;
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -735,6 +771,61 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+    }
+
+    function getTenderKey(tender) {
+      return String(tender?.external_id ?? tender?.id ?? "");
+    }
+
+    function loadWatchedSet() {
+      try {
+        const raw = localStorage.getItem(WATCHED_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveWatchedSet(set) {
+      try {
+        localStorage.setItem(WATCHED_STORAGE_KEY, JSON.stringify([...set]));
+      } catch {
+        // Ignorovat nedostupnost úložiště
+      }
+    }
+
+    function updateWatchedCounter() {
+      const watchedSet = loadWatchedSet();
+      const matchingCount = allTenders.filter((row) => watchedSet.has(getTenderKey(row))).length;
+      const countToShow = allTenders.length ? matchingCount : watchedSet.size;
+      if (filterWatchedOptionEl) {
+        filterWatchedOptionEl.textContent = `Jen sledované (${countToShow})`;
+      }
+    }
+
+    function updateDetailWatchButton(tender) {
+      if (!detailWatchBtn || !tender) return;
+      const isWatched = loadWatchedSet().has(getTenderKey(tender));
+      detailWatchBtn.textContent = isWatched ? "★ Sledováno" : "☆ Sledovat zakázku";
+      detailWatchBtn.classList.toggle("watched", isWatched);
+    }
+
+    function toggleWatchTender(tender) {
+      const key = getTenderKey(tender);
+      if (!key) return;
+      const watchedSet = loadWatchedSet();
+      const willWatch = !watchedSet.has(key);
+      if (willWatch) {
+        watchedSet.add(key);
+      } else {
+        watchedSet.delete(key);
+      }
+      saveWatchedSet(watchedSet);
+      updateWatchedCounter();
+      updateDetailWatchButton(activeDetailTender);
+      applyFilters();
+      setMsg(willWatch ? "Zakázka přidána mezi sledované." : "Zakázka odebrána ze sledovaných.");
     }
 
     function formatDeadline(isoStr) {
@@ -774,6 +865,22 @@
       syncBuyState();
     }
 
+    document.querySelectorAll("[data-section]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.section) showSection(btn.dataset.section);
+      });
+    });
+
+    document.getElementById("brand-home").onclick = () => showSection("sec-home");
+    document.getElementById("home-tenders-btn").onclick = () => showSection("sec-tenders");
+    document.getElementById("home-buy-btn").onclick = () => showSection("sec-buy");
+    document.getElementById("home-open-menu-btn").onclick = () => {
+      showSection("sec-home");
+      menuDrawer.classList.add("open");
+      menuToggleBtn.setAttribute("aria-expanded", "true");
+    };
+    document.getElementById("back-to-tenders-btn").onclick = () => showSection("sec-tenders");
+
     function syncBuyState() {
       if (currentUser) {
         buyAuthBox.style.display = "none";
@@ -808,6 +915,7 @@
     }
 
     function fillDetail(tender) {
+      activeDetailTender = tender;
       document.getElementById("detail-badges").innerHTML = `
         <span class="badge">${escapeHtml(tender.category || "Obecné")}</span>
         <span class="badge badge-good">${escapeHtml(tender.region || "ČR")}</span>
@@ -834,7 +942,13 @@
       } else {
         linkWrap.innerHTML = `<span class="muted">Odkaz na zdroj není u této zakázky uveden.</span>`;
       }
+
+      updateDetailWatchButton(tender);
     }
+
+    detailWatchBtn.onclick = () => {
+      if (activeDetailTender) toggleWatchTender(activeDetailTender);
+    };
 
     function openTenderDetail(tender) {
       fillDetail(tender);
@@ -843,13 +957,18 @@
     }
 
     function applyFilters() {
+      updateWatchedCounter();
+
       const selectedCategory = filterCategoryEl.value;
       const selectedRegion = filterRegionEl.value;
+      const onlyWatched = filterWatchedEl.value === "watched";
+      const watchedSet = onlyWatched ? loadWatchedSet() : null;
       const query = (filterSearchEl.value || quickSearch.value || "").trim().toLowerCase();
 
       visibleTenders = allTenders.filter((row) => {
         if (selectedCategory && (row.category || "").trim() !== selectedCategory) return false;
         if (selectedRegion && (row.region || "").trim() !== selectedRegion) return false;
+        if (onlyWatched && !watchedSet.has(getTenderKey(row))) return false;
         if (query) {
           const haystack = [
             row.title,
@@ -875,27 +994,49 @@
       tendersSubtitleEl.textContent = `Zobrazeno ${visibleTenders.length} z ${allTenders.length} zakázek · kliknutím otevřete kompletní rozbor`;
 
       if (!visibleTenders.length) {
-        tendersListEl.innerHTML = `<div class="subcard">Zadaným filtrům neodpovídá žádná zakázka.</div>`;
+        tendersListEl.innerHTML = `<div class="subcard">${
+          onlyWatched
+            ? "Zatím nemáte označenou žádnou sledovanou zakázku odpovídající filtrům."
+            : "Zadaným filtrům neodpovídá žádná zakázka."
+        }</div>`;
         return;
       }
 
-      tendersListEl.innerHTML = visibleTenders.map((row, idx) => `
-        <div class="subcard tender-card" data-tender-idx="${idx}" style="${idx === visibleTenders.length - 1 ? "margin-bottom:0;" : ""}">
-          <div style="margin-bottom:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-            <span class="badge">${escapeHtml(row.category || "Kategorie neuvedena")}</span>
-            <span class="badge badge-good">${escapeHtml(row.region || "ČR")}</span>
-            ${row.procedure_type ? `<span class="muted" style="font-size:0.82rem;">· ${escapeHtml(row.procedure_type)}</span>` : ""}
+      const currentWatchedSet = loadWatchedSet();
+
+      tendersListEl.innerHTML = visibleTenders.map((row, idx) => {
+        const isWatched = currentWatchedSet.has(getTenderKey(row));
+        return `
+          <div class="subcard tender-card" data-tender-idx="${idx}" style="${idx === visibleTenders.length - 1 ? "margin-bottom:0;" : ""}">
+            <div style="margin-bottom:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <span class="badge">${escapeHtml(row.category || "Kategorie neuvedena")}</span>
+                <span class="badge badge-good">${escapeHtml(row.region || "ČR")}</span>
+                ${row.procedure_type ? `<span class="muted" style="font-size:0.82rem;">· ${escapeHtml(row.procedure_type)}</span>` : ""}
+              </div>
+              <button type="button" class="watch-btn ${isWatched ? "watched" : ""}" data-watch-idx="${idx}" aria-pressed="${isWatched ? "true" : "false"}">
+                ${isWatched ? "★ Sledováno" : "☆ Sledovat"}
+              </button>
+            </div>
+            <h4 style="margin:6px 0 4px;">${escapeHtml(row.title || "Bez názvu")}</h4>
+            <div class="muted" style="font-size:0.9rem; margin-bottom:8px;">
+              <strong>${escapeHtml(row.authority || "Neznámý zadavatel")}</strong>
+              ${row.estimated_value ? ` · <strong>${escapeHtml(row.estimated_value)}</strong>` : ""}
+              ${row.deadline_at ? ` · do ${escapeHtml(formatDeadline(row.deadline_at))}` : ""}
+            </div>
+            <p style="margin:0 0 10px; font-size:0.94rem;">${escapeHtml(row.summary || "")}</p>
+            <span style="color:var(--primary); font-weight:700; font-size:0.9rem;">Otevřít rozbor, požadavky a rizika →</span>
           </div>
-          <h4 style="margin:6px 0 4px;">${escapeHtml(row.title || "Bez názvu")}</h4>
-          <div class="muted" style="font-size:0.9rem; margin-bottom:8px;">
-            <strong>${escapeHtml(row.authority || "Neznámý zadavatel")}</strong>
-            ${row.estimated_value ? ` · <strong>${escapeHtml(row.estimated_value)}</strong>` : ""}
-            ${row.deadline_at ? ` · do ${escapeHtml(formatDeadline(row.deadline_at))}` : ""}
-          </div>
-          <p style="margin:0 0 10px; font-size:0.94rem;">${escapeHtml(row.summary || "")}</p>
-          <span style="color:var(--primary); font-weight:700; font-size:0.9rem;">Otevřít rozbor, požadavky a rizika →</span>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      tendersListEl.querySelectorAll(".watch-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.watchIdx);
+          if (visibleTenders[idx]) toggleWatchTender(visibleTenders[idx]);
+        });
+      });
 
       tendersListEl.querySelectorAll(".tender-card").forEach((card) => {
         card.addEventListener("click", () => {
@@ -916,6 +1057,7 @@
         tendersSubtitleEl.textContent = "Nepodařilo se načíst zakázky.";
         tendersListEl.innerHTML = `<div class="subcard err">Chyba při načítání: ${escapeHtml(error.message)}</div>`;
         menuTendersCountEl.textContent = "0";
+        updateWatchedCounter();
         return;
       }
 
@@ -938,70 +1080,71 @@
     filterSearchEl.addEventListener("input", () => syncSearchInputs(filterSearchEl, quickSearch));
     filterCategoryEl.addEventListener("change", applyFilters);
     filterRegionEl.addEventListener("change", applyFilters);
+    filterWatchedEl.addEventListener("change", applyFilters);
 
     document.getElementById("reset-filters-btn").onclick = () => {
       filterCategoryEl.value = "";
       filterRegionEl.value = "";
+      filterWatchedEl.value = "";
       filterSearchEl.value = "";
       quickSearch.value = "";
       applyFilters();
     };
 
-    document.getElementById("brand-home").onclick = () => showSection("sec-home");
-    document.getElementById("home-tenders-btn").onclick = () => showSection("sec-tenders");
-    document.getElementById("home-buy-btn").onclick = () => showSection("sec-buy");
-    document.getElementById("back-to-tenders-btn").onclick = () => showSection("sec-tenders");
-    document.getElementById("refresh-tenders-btn").onclick = () => loadTenders();
-    document.getElementById("home-open-menu-btn").onclick = () => {
-      menuDrawer.classList.add("open");
-      menuToggleBtn.setAttribute("aria-expanded", "true");
-    };
-
-    document.querySelectorAll("[data-section]").forEach((btn) => {
-      btn.addEventListener("click", () => showSection(btn.dataset.section));
-    });
-
-    document.getElementById("tab-login-btn").onclick = () => {
-      document.getElementById("buy-login-form").style.display = "block";
-      document.getElementById("buy-register-form").style.display = "none";
-    };
-
-    document.getElementById("tab-register-btn").onclick = () => {
-      document.getElementById("buy-login-form").style.display = "none";
-      document.getElementById("buy-register-form").style.display = "block";
+    document.getElementById("refresh-tenders-btn").onclick = () => {
+      loadTenders();
     };
 
     document.querySelectorAll(".toggle-pw").forEach((btn) => {
       btn.addEventListener("click", () => {
         const input = document.getElementById(btn.dataset.target);
-        const show = input.type === "password";
-        input.type = show ? "text" : "password";
-        btn.textContent = show ? "Skrýt" : "Zobrazit";
+        if (!input) return;
+        const isPw = input.type === "password";
+        input.type = isPw ? "text" : "password";
+        btn.textContent = isPw ? "Skrýt" : "Zobrazit";
       });
     });
 
-    document.getElementById("buy-login-form").onsubmit = async (e) => {
+    const tabLoginBtn = document.getElementById("tab-login-btn");
+    const tabRegisterBtn = document.getElementById("tab-register-btn");
+    const buyLoginForm = document.getElementById("buy-login-form");
+    const buyRegisterForm = document.getElementById("buy-register-form");
+
+    tabLoginBtn.onclick = () => {
+      buyLoginForm.style.display = "block";
+      buyRegisterForm.style.display = "none";
+      tabLoginBtn.className = "btn-primary";
+      tabRegisterBtn.className = "btn-secondary";
+    };
+
+    tabRegisterBtn.onclick = () => {
+      buyLoginForm.style.display = "none";
+      buyRegisterForm.style.display = "block";
+      tabRegisterBtn.className = "btn-primary";
+      tabLoginBtn.className = "btn-secondary";
+    };
+
+    buyLoginForm.onsubmit = async (e) => {
       e.preventDefault();
-      setMsg("");
       const email = document.getElementById("b-login-email").value.trim();
       const password = document.getElementById("b-login-password").value;
       const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) setMsg(error.message, true);
-      else setMsg("Přihlášení proběhlo v pořádku.");
-    };
-
-    document.getElementById("buy-register-form").onsubmit = async (e) => {
-      e.preventDefault();
-      setMsg("");
-      const email = document.getElementById("b-reg-email").value.trim();
-      const password = document.getElementById("b-reg-password").value;
-      const { data, error } = await db.auth.signUp({ email, password });
       if (error) {
         setMsg(error.message, true);
-      } else if (data.session) {
-        setMsg("Účet byl vytvořen.");
       } else {
-        setMsg("Účet byl vytvořen. Zkontroluj e-mail a přihlas se.");
+        setMsg("Přihlášení proběhlo úspěšně.");
+      }
+    };
+
+    buyRegisterForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("b-reg-email").value.trim();
+      const password = document.getElementById("b-reg-password").value;
+      const { error } = await db.auth.signUp({ email, password });
+      if (error) {
+        setMsg(error.message, true);
+      } else {
+        setMsg("Účet vytvořen. Zkontrolujte případně e-mail pro potvrzení.");
       }
     };
 
