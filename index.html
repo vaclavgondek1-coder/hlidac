@@ -125,7 +125,8 @@
       margin: 10px auto 0;
     }
 
-    .search-bar-wrap input {
+    .search-bar-wrap input,
+    select.filter-select {
       width: 100%;
       padding: 10px 14px;
       border-radius: 12px;
@@ -133,12 +134,25 @@
       background: var(--surface);
       color: var(--text);
       font-size: 0.94rem;
+      font-family: inherit;
     }
 
-    .search-bar-wrap input:focus {
+    .search-bar-wrap input:focus,
+    select.filter-select:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
     }
 
     .drawer {
@@ -195,6 +209,8 @@
       font-weight: 600;
       font-size: 0.95rem;
       box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+      text-decoration: none;
+      display: inline-block;
     }
 
     .btn-primary:hover {
@@ -209,6 +225,8 @@
       color: var(--text);
       font-weight: 600;
       font-size: 0.92rem;
+      text-decoration: none;
+      display: inline-block;
     }
 
     .btn-secondary:hover {
@@ -236,6 +254,16 @@
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tender-card {
+      cursor: pointer;
+    }
+
+    .tender-card:hover {
+      border-color: var(--primary);
+      background: #f0f7ff;
     }
 
     .grid-2 {
@@ -284,16 +312,6 @@
     .badge-good {
       background: #dcfce7;
       color: #15803d;
-    }
-
-    .badge-warn {
-      background: #fef3c7;
-      color: #b45309;
-    }
-
-    .badge-high {
-      background: #fee2e2;
-      color: #b91c1c;
     }
 
     .field {
@@ -392,7 +410,7 @@
     </div>
 
     <div class="search-bar-wrap">
-      <input id="quick-search" type="text" placeholder="Hledat v zakázkách, oborech nebo sekcích..." />
+      <input id="quick-search" type="text" placeholder="Hledat v zakázkách (název, zadavatel, obor, kraj, shrnutí)..." />
     </div>
   </header>
 
@@ -400,9 +418,9 @@
     <nav id="menu-drawer" class="drawer" aria-label="Hlavní menu">
       <div class="drawer-grid">
         <button type="button" class="drawer-item active" data-section="sec-home">Úvod</button>
+        <button type="button" class="drawer-item" data-section="sec-tenders">Zakázky (<span id="menu-tenders-count">...</span>)</button>
+        <button type="button" class="drawer-item" data-section="sec-detail">Detail zakázky</button>
         <button type="button" class="drawer-item" data-section="sec-profile">Profil firmy</button>
-        <button type="button" class="drawer-item" data-section="sec-tenders">Zakázky</button>
-        <button type="button" class="drawer-item" data-section="sec-detail">Detail a AI rozbor</button>
         <button type="button" class="drawer-item" data-section="sec-buy">7 dní zdarma · 899 Kč/měsíc</button>
         <button type="button" class="drawer-item" id="menu-logout-btn" style="display:none;">Odhlásit (<span id="menu-user-email"></span>)</button>
       </div>
@@ -411,21 +429,98 @@
     <div id="status" class="msg"></div>
 
     <!-- PŘEHLEDNÝ ÚVOD -->
-    <section id="sec-home" class="card searchable">
+    <section id="sec-home" class="card">
       <span class="badge badge-good">Pro firmy, které dodávají státu a samosprávě</span>
       <h1 style="margin-top:12px;">Ať vám žádná veřejná zakázka z vašeho oboru neuteče</h1>
       <p class="muted">
-        Hlídač každý den projde nově vyhlášené zakázky z Věstníku veřejných zakázek, NEN a E-ZAK,
-        vybere ty podle vašeho oboru a regionu a AI v pár větách ukáže hlavní požadavky i rizika.
+        Hlídač sdružuje veřejné zakázky na jednom místě, zkracuje jejich popis a umožňuje rychle filtrovat
+        podle oboru, kraje i klíčových slov.
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
-        <button type="button" class="btn-primary" id="home-buy-btn">7 dní zdarma, pak 899 Kč/měsíc</button>
-        <button type="button" class="btn-secondary" id="home-open-menu-btn">Otevřít MENU a prohlédnout vše</button>
+        <button type="button" class="btn-primary" id="home-tenders-btn">Zobrazit aktuální zakázky</button>
+        <button type="button" class="btn-secondary" id="home-buy-btn">7 dní zdarma, pak 899 Kč/měsíc</button>
+        <button type="button" class="btn-secondary" id="home-open-menu-btn">Otevřít MENU</button>
+      </div>
+    </section>
+
+    <!-- ZAKÁZKY (ŽIVÁ DATA ZE SUPABASE + FILTRY) -->
+    <section id="sec-tenders" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+        <h2 style="margin:0;">Zakázky z databáze</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="reset-filters-btn">Zrušit filtry</button>
+          <button type="button" class="btn-secondary" id="refresh-tenders-btn">Obnovit data</button>
+        </div>
+      </div>
+
+      <div class="filters-bar" aria-label="Filtry zakázek">
+        <div>
+          <label for="filter-category">Kategorie / obor</label>
+          <select id="filter-category" class="filter-select">
+            <option value="">Všechny kategorie</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-region">Kraj / lokalita</label>
+          <select id="filter-region" class="filter-select">
+            <option value="">Všechny kraje</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-search">Klíčové slovo</label>
+          <input id="filter-search" type="text" placeholder="Např. zeleň, nafta, Brno..." />
+        </div>
+      </div>
+
+      <p class="muted" id="tenders-subtitle">Načítám zakázky z databáze...</p>
+
+      <div id="tenders-list">
+        <div class="subcard">Načítám data ze Supabase...</div>
+      </div>
+    </section>
+
+    <!-- DETAIL ZAKÁZKY -->
+    <section id="sec-detail" class="card" style="display:none;">
+      <div style="margin-bottom:14px;">
+        <button type="button" class="btn-secondary" id="back-to-tenders-btn">← Zpět na přehled zakázek</button>
+      </div>
+
+      <p id="detail-badges">
+        <span class="badge">Kategorie</span> <span class="badge badge-good">Region</span>
+      </p>
+      <h2 id="detail-title">Vyberte zakázku ze seznamu</h2>
+      <p class="muted" id="detail-meta">Zadavatel · ID zakázky</p>
+
+      <div class="subcard">
+        <h4>Shrnutí zakázky</h4>
+        <p id="detail-summary" style="margin-bottom:0;">
+          Klikněte na libovolnou zakázku v sekci Zakázky pro zobrazení jejího shrnutí a odkazu na zdroj.
+        </p>
+      </div>
+
+      <div class="subcard">
+        <h4>Základní údaje</h4>
+        <ul class="clean-list" id="detail-info-list">
+          <li><strong>Zadavatel:</strong> —</li>
+          <li><strong>Kategorie / obor:</strong> —</li>
+          <li><strong>Kraj / lokalita:</strong> —</li>
+          <li><strong>Evidenční ID:</strong> —</li>
+        </ul>
+      </div>
+
+      <div class="subcard" style="margin-bottom:0;">
+        <h4>Odkaz na zdroj</h4>
+        <div id="detail-link-wrap" style="margin-bottom:12px;"></div>
+        <p class="muted" style="font-size:0.85rem; margin-bottom:0;">
+          Upozornění: Zkrácený výpis slouží pro rychlou orientaci. Před podáním nabídky si vždy ověřte závazné znění u zdroje.
+        </p>
       </div>
     </section>
 
     <!-- PROFIL FIRMY -->
-    <section id="sec-profile" class="card searchable" style="display:none;">
+    <section id="sec-profile" class="card" style="display:none;">
       <h2>Profil vaší firmy</h2>
       <p class="muted">Podle něj vybíráme a řadíme zakázky. Změnit ho můžete kdykoli.</p>
 
@@ -437,7 +532,6 @@
 
       <div class="subcard">
         <h4>Obor činnosti (Vybráno: 1)</h4>
-        <p class="muted" style="font-size:0.9rem;">Obory odpovídají skupinám CPV kódů v zadávací dokumentaci. Vyberte všechny, ve kterých dodáváte.</p>
         <div class="chips">
           <span class="chip selected">IT a software</span>
           <span class="chip">Stavební práce</span>
@@ -470,155 +564,11 @@
         </div>
       </div>
 
-      <div class="subcard">
-        <h4>Jak často vás informovat</h4>
-        <div class="chips">
-          <span class="chip selected">Denně v 7:00</span>
-          <span class="chip">Ihned po zveřejnění</span>
-          <span class="chip">Jednou týdně</span>
+      <div class="subcard" style="margin-bottom:0;">
+        <h4>Uložené firmy v databázi</h4>
+        <div id="saved-companies-box" style="margin-top:8px;">
+          <p class="muted" style="margin:0;">Zatím nejsou načtené žádné uložené firmy (vyžaduje přihlášení).</p>
         </div>
-      </div>
-
-      <div class="subcard" style="margin-bottom:0;">
-        <h4>Co by vám dnes přišlo</h4>
-        <p class="muted">Z 5 dnešních zakázek má shodu nad 50 % 2.</p>
-        <ul class="clean-list">
-          <li>Dodávka a implementace elektronické spisové služby a digitálního archivu — <strong>94 %</strong></li>
-          <li>Rekonstrukce mostu ev. č. 3868-3 přes řeku Svratku v Tišnově — <strong>49 %</strong></li>
-          <li>Dodávky zdravotnického spotřebního materiálu: infuzní sety a jednorázové pomůcky — <strong>24 %</strong></li>
-          <li>Rámcová dohoda na vývoj a podporu webových aplikací resortu — <strong>87 %</strong></li>
-          <li>Komplexní úklid a údržba budov Krajského úřadu Plzeňského kraje — <strong>26 %</strong></li>
-        </ul>
-        <p class="muted" style="font-size:0.88rem; margin-top:10px; margin-bottom:0;">
-          Shoda se počítá z oboru, kraje a velikosti zakázky vůči vašim referencím.
-        </p>
-        <div id="saved-companies-box" style="margin-top:14px;"></div>
-      </div>
-    </section>
-
-    <!-- ZAKÁZKY -->
-    <section id="sec-tenders" class="card searchable" style="display:none;">
-      <h2>Zakázky pro váš profil</h2>
-      <p class="muted">5 z 5 zakázek · řazeno podle shody · Ukázkový režim (Demo): ilustrační ukázka zpracování zadání ze státních registrů.</p>
-
-      <div class="subcard">
-        <span class="badge badge-good">94 % shoda</span> · <span class="badge">IT a software</span> · <span class="muted">Otevřené řízení · Ukázka AI rozboru</span>
-        <h4 style="margin:8px 0 4px;">Dodávka a implementace elektronické spisové služby a digitálního archivu</h4>
-        <div class="muted" style="font-size:0.9rem;">Statutární město Brno · Jihomoravský · 18,4 mil. Kč · do 19. 1. 2027 · Za 37 dní</div>
-      </div>
-
-      <div class="subcard">
-        <span class="badge badge-good">87 % shoda</span> · <span class="badge">IT a software</span> · <span class="muted">Otevřené řízení · Ukázka AI rozboru</span>
-        <h4 style="margin:8px 0 4px;">Rámcová dohoda na vývoj a podporu webových aplikací resortu</h4>
-        <div class="muted" style="font-size:0.9rem;">Ministerstvo vnitra ČR · Praha · 74,5 mil. Kč · do 8. 2. 2027 · Za 57 dní</div>
-      </div>
-
-      <div class="subcard">
-        <span class="badge">49 % shoda</span> · <span class="badge">Stavební práce</span> · <span class="muted">Zjednodušené podlimitní řízení · Ukázka AI rozboru</span>
-        <h4 style="margin:8px 0 4px;">Rekonstrukce mostu ev. č. 3868-3 přes řeku Svratku v Tišnově</h4>
-        <div class="muted" style="font-size:0.9rem;">Správa a údržba silnic Jihomoravského kraje, p. o. · Jihomoravský · 46,8 mil. Kč · do 14. 1. 2027 · Za 32 dní</div>
-      </div>
-
-      <div class="subcard">
-        <span class="badge">26 % shoda</span> · <span class="badge">Úklid a facility</span> · <span class="muted">Zjednodušené podlimitní řízení · Ukázka AI rozboru</span>
-        <h4 style="margin:8px 0 4px;">Komplexní úklid a údržba budov Krajského úřadu Plzeňského kraje</h4>
-        <div class="muted" style="font-size:0.9rem;">Plzeňský kraj · Plzeňský · 8,2 mil. Kč · do 22. 12. 2026 · Za 9 dní</div>
-      </div>
-
-      <div class="subcard" style="margin-bottom:0;">
-        <span class="badge">24 % shoda</span> · <span class="badge">Zdravotnický materiál</span> · <span class="muted">Otevřené řízení · Ukázka AI rozboru</span>
-        <h4 style="margin:8px 0 4px;">Dodávky zdravotnického spotřebního materiálu: infuzní sety a jednorázové pomůcky</h4>
-        <div class="muted" style="font-size:0.9rem;">Fakultní nemocnice Olomouc · Olomoucký · 12,9 mil. Kč · do 29. 12. 2026 · Za 16 dní</div>
-      </div>
-    </section>
-
-    <!-- DETAIL A AI ROZBOR -->
-    <section id="sec-detail" class="card searchable" style="display:none;">
-      <h2>Detail zakázky a AI rozbor</h2>
-      <p>
-        <span class="badge">IT a software</span> <span class="badge">Otevřené řízení</span> <span class="badge badge-good">Ukázka AI rozboru</span>
-      </p>
-      <h3>Dodávka a implementace elektronické spisové služby a digitálního archivu</h3>
-      <p class="muted">Statutární město Brno · Evid. č. Z2026-047318</p>
-
-      <div class="subcard">
-        <span class="badge badge-good">94 % Silná shoda</span>
-        <p style="margin:8px 0;">Zakázka sedí vašemu oboru a regionu. Vyplatí se začít s přípravou nabídky.</p>
-        <ul class="clean-list">
-          <li><strong>Obor:</strong> 50 / 50 – „IT a software“ je ve vašem profilu.</li>
-          <li><strong>Kraj:</strong> 25 / 25 – Jihomoravský kraj je mezi vašimi kraji.</li>
-          <li><strong>Velikost a reference:</strong> 19 / 25 – Odhad podle hodnoty zakázky a vašich referencí.</li>
-        </ul>
-      </div>
-
-      <div class="subcard">
-        <h4>Základní údaje</h4>
-        <ul class="clean-list">
-          <li><strong>Předpokládaná hodnota:</strong> 18 400 000 Kč bez DPH</li>
-          <li><strong>Termín nabídek:</strong> 19. 1. 2027 v 12:00 · za 37 dní</li>
-          <li><strong>Zveřejněno:</strong> 10. 12. 2026</li>
-          <li><strong>Místo plnění:</strong> Brno, magistrát a 29 městských částí</li>
-          <li><strong>Hlavní předmět (CPV):</strong> 48000000-8 Balíky programů a informační systémy</li>
-          <li><strong>Hodnoticí kritérium:</strong> Ekonomická výhodnost: cena 70 %, kvalita řešení 30 %</li>
-          <li><strong>Stav sledování:</strong> Sledujete tuto zakázku</li>
-        </ul>
-      </div>
-
-      <div class="subcard">
-        <h4>O co jde</h4>
-        <p class="muted">
-          Magistrát hledá dodavatele nové spisové služby včetně digitálního archivu. Součástí je migrace dat ze stávajícího
-          systému, školení úředníků a pětiletá podpora provozu.
-        </p>
-        <ul class="clean-list">
-          <li>Systém má sloužit magistrátu i 29 městským částem, celkem zhruba 1 800 uživatelů.</li>
-          <li>Migrace přibližně 4,2 milionu dokumentů a spisů ze stávajícího systému.</li>
-          <li>Napojení na datové schránky, základní registry a splnění požadavků NSESSS (národní standard pro elektronické systémy spisové služby).</li>
-          <li>Implementace do 12 měsíců od podpisu smlouvy, poté 60 měsíců podpory.</li>
-        </ul>
-      </div>
-
-      <div class="subcard">
-        <h4>Kvalifikační požadavky (3 splněno · 3 k ověření · 0 mezer)</h4>
-        <ul class="clean-list">
-          <li><strong>Základní způsobilost: čestné prohlášení a výpis z rejstříku trestů</strong> – Splňujete. ZD čl. 7.1. Standardní doklady, máte je připravené.</li>
-          <li><strong>Výpis z obchodního rejstříku</strong> – Splňujete. Ne starší než 3 měsíce ke dni konce lhůty pro podání nabídky.</li>
-          <li><strong>Dvě reference na spisovou službu v ČR, každá nad 8 mil. Kč bez DPH, za poslední 3 roky</strong> – Ověřit. V profilu máte jednu vhodnou referenci. Zadavatel připouští prokázání přes jinou osobu (§ 83 ZZVZ).</li>
-          <li><strong>Certifikát ISO/IEC 27001 pro vývoj a provoz softwaru</strong> – Splňujete. ZD čl. 7.4. Certifikát stačí v prosté kopii.</li>
-          <li><strong>Roční obrat alespoň 25 mil. Kč za poslední 3 ukončená období</strong> – Ověřit. Doloží se výkazem zisku a ztráty. Ověřte hlavně poslední uzavřený rok.</li>
-          <li><strong>Doložení souladu řešení s NSESSS</strong> – Ověřit. Vyžádejte si potvrzení od výrobce nabízeného řešení, ať stihnete lhůtu.</li>
-        </ul>
-      </div>
-
-      <div class="subcard" style="margin-bottom:0;">
-        <h4>Rizika a háčky</h4>
-        <ul class="clean-list">
-          <li>
-            <span class="badge badge-high">Vysoké riziko</span> <strong>Smluvní pokuta za prodlení s migrací bez stropu:</strong>
-            Pokuta je 0,1 % z ceny díla za každý den prodlení a nemá horní limit. Při zpoždění migrace o 60 dní by to byly asi 6 % z ceny.
-            Doporučení: Zeptejte se v dotazech k zadávací dokumentaci na zavedení stropu, například 10 % z ceny.
-          </li>
-          <li>
-            <span class="badge badge-warn">Střední riziko</span> <strong>Povinné demo na reálných datech:</strong>
-            Kvalita se hodnotí na prezentaci před komisí na anonymizované sadě dokumentů zadavatele. Příprava zabere zhruba 40 člověkohodin.
-            Doporučení: Naplánujte tým na demo hned po zveřejnění vzorových dat.
-          </li>
-          <li>
-            <span class="badge badge-warn">Střední riziko</span> <strong>Cena podpory je fixní na 5 let:</strong>
-            Zadavatel nepřipouští valorizaci o inflaci ani o růst mezd. Nabídková cena musí s vývojem nákladů počítat předem.
-            Doporučení: Zahrňte do ceny podpory rezervu na růst mezd.
-          </li>
-          <li>
-            <span class="badge">Nízké riziko</span> <strong>Opce na rozšíření rozsahu:</strong>
-            Zadavatel si vyhrazuje právo objednat další licence a moduly do 20 % hodnoty zakázky za stejné jednotkové ceny.
-          </li>
-        </ul>
-        <p class="muted" style="font-size:0.85rem; margin-top:12px;">
-          Právní upozornění: Tento výtah vygenerovala umělá inteligence pouze pro rychlou orientaci. Provozovatel neručí za úplnost ani správnost automatického shrnutí. Před podáním nabídky si vždy ověřte závazné znění originální zadávací dokumentace přímo na profilu zadavatele.
-        </p>
-        <p class="muted" style="font-size:0.85rem; margin-bottom:0;">
-          Zobrazit originál na státním portálu (Věstník veřejných zakázek / NEN): V ukázkovém režimu vede odkaz na hlavní stránku portálu NEN. Věstník veřejných zakázek najdete na vvz.nipez.cz.
-        </p>
       </div>
     </section>
 
@@ -697,15 +647,32 @@
     const menuDrawer = document.getElementById("menu-drawer");
     const menuToggleBtn = document.getElementById("menu-toggle-btn");
     const quickSearch = document.getElementById("quick-search");
+    const filterCategoryEl = document.getElementById("filter-category");
+    const filterRegionEl = document.getElementById("filter-region");
+    const filterSearchEl = document.getElementById("filter-search");
     const buyAuthBox = document.getElementById("buy-auth-box");
     const buyCompanyBox = document.getElementById("buy-company-box");
     const buyUserEmail = document.getElementById("buy-user-email");
     const menuLogoutBtn = document.getElementById("menu-logout-btn");
     const menuUserEmail = document.getElementById("menu-user-email");
     const savedCompaniesBox = document.getElementById("saved-companies-box");
+    const tendersListEl = document.getElementById("tenders-list");
+    const tendersSubtitleEl = document.getElementById("tenders-subtitle");
+    const menuTendersCountEl = document.getElementById("menu-tenders-count");
 
     const sections = ["sec-home", "sec-profile", "sec-tenders", "sec-detail", "sec-buy"];
     let currentUser = null;
+    let allTenders = [];
+    let visibleTenders = [];
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
 
     function setMsg(text, isErr = false) {
       statusEl.textContent = text;
@@ -749,8 +716,166 @@
       }
     }
 
+    function populateFilterOptions(rows) {
+      const prevCategory = filterCategoryEl.value;
+      const prevRegion = filterRegionEl.value;
+
+      const categories = [...new Set(rows.map((r) => (r.category || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "cs"));
+      const regions = [...new Set(rows.map((r) => (r.region || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "cs"));
+
+      filterCategoryEl.innerHTML = `<option value="">Všechny kategorie</option>` +
+        categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+      filterRegionEl.innerHTML = `<option value="">Všechny kraje</option>` +
+        regions.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
+
+      if (categories.includes(prevCategory)) filterCategoryEl.value = prevCategory;
+      if (regions.includes(prevRegion)) filterRegionEl.value = prevRegion;
+    }
+
+    function fillDetail(tender) {
+      document.getElementById("detail-badges").innerHTML = `
+        <span class="badge">${escapeHtml(tender.category || "Obecné")}</span>
+        <span class="badge badge-good">${escapeHtml(tender.region || "ČR")}</span>
+      `;
+      document.getElementById("detail-title").textContent = tender.title || "Bez názvu";
+      document.getElementById("detail-meta").textContent =
+        `${tender.authority || "Neznámý zadavatel"} · ID: ${tender.external_id || tender.id || "—"}`;
+      document.getElementById("detail-summary").textContent =
+        tender.summary || "Shrnutí není k dispozici.";
+
+      document.getElementById("detail-info-list").innerHTML = `
+        <li><strong>Zadavatel:</strong> ${escapeHtml(tender.authority || "—")}</li>
+        <li><strong>Kategorie / obor:</strong> ${escapeHtml(tender.category || "—")}</li>
+        <li><strong>Kraj / lokalita:</strong> ${escapeHtml(tender.region || "—")}</li>
+        <li><strong>Evidenční ID:</strong> ${escapeHtml(tender.external_id || tender.id || "—")}</li>
+      `;
+
+      const linkWrap = document.getElementById("detail-link-wrap");
+      if (tender.source_url) {
+        linkWrap.innerHTML = `<a href="${escapeHtml(tender.source_url)}" target="_blank" rel="noopener noreferrer" class="btn-primary">Otevřít zdroj zakázky ↗</a>`;
+      } else {
+        linkWrap.innerHTML = `<span class="muted">Odkaz na zdroj není u této zakázky uveden.</span>`;
+      }
+    }
+
+    function openTenderDetail(tender) {
+      fillDetail(tender);
+      showSection("sec-detail");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function applyFilters() {
+      const selectedCategory = filterCategoryEl.value;
+      const selectedRegion = filterRegionEl.value;
+      const query = (filterSearchEl.value || quickSearch.value || "").trim().toLowerCase();
+
+      visibleTenders = allTenders.filter((row) => {
+        if (selectedCategory && (row.category || "").trim() !== selectedCategory) {
+          return false;
+        }
+        if (selectedRegion && (row.region || "").trim() !== selectedRegion) {
+          return false;
+        }
+        if (query) {
+          const haystack = [
+            row.title,
+            row.authority,
+            row.category,
+            row.region,
+            row.summary,
+            row.external_id
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(query)) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      if (!allTenders.length) {
+        tendersSubtitleEl.textContent = "V databázi zatím nejsou žádné zakázky.";
+        tendersListEl.innerHTML = `<div class="subcard">Tabulka <code>tenders</code> je momentálně prázdná.</div>`;
+        return;
+      }
+
+      tendersSubtitleEl.textContent = `Zobrazeno ${visibleTenders.length} z ${allTenders.length} zakázek · kliknutím otevřete detail`;
+
+      if (!visibleTenders.length) {
+        tendersListEl.innerHTML = `<div class="subcard">Zadaným filtrům neodpovídá žádná zakázka.</div>`;
+        return;
+      }
+
+      tendersListEl.innerHTML = visibleTenders.map((row, idx) => `
+        <div class="subcard tender-card" data-tender-idx="${idx}" style="${idx === visibleTenders.length - 1 ? "margin-bottom:0;" : ""}">
+          <div style="margin-bottom:6px;">
+            <span class="badge">${escapeHtml(row.category || "Kategorie neuvedena")}</span>
+            <span class="badge badge-good">${escapeHtml(row.region || "ČR")}</span>
+          </div>
+          <h4 style="margin:6px 0 4px;">${escapeHtml(row.title || "Bez názvu")}</h4>
+          <div class="muted" style="font-size:0.9rem; margin-bottom:8px;">
+            <strong>${escapeHtml(row.authority || "Neznámý zadavatel")}</strong> · ID: ${escapeHtml(row.external_id || row.id || "—")}
+          </div>
+          <p style="margin:0 0 10px; font-size:0.94rem;">${escapeHtml(row.summary || "")}</p>
+          <span style="color:var(--primary); font-weight:600; font-size:0.9rem;">Zobrazit detail a odkaz →</span>
+        </div>
+      `).join("");
+
+      tendersListEl.querySelectorAll(".tender-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const idx = Number(card.dataset.tenderIdx);
+          if (visibleTenders[idx]) openTenderDetail(visibleTenders[idx]);
+        });
+      });
+    }
+
+    async function loadTenders() {
+      tendersSubtitleEl.textContent = "Načítám zakázky z databáze...";
+      const { data, error } = await db
+        .from("tenders")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        tendersSubtitleEl.textContent = "Nepodařilo se načíst zakázky.";
+        tendersListEl.innerHTML = `<div class="subcard err">Chyba při načítání: ${escapeHtml(error.message)}</div>`;
+        menuTendersCountEl.textContent = "0";
+        return;
+      }
+
+      allTenders = data || [];
+      menuTendersCountEl.textContent = String(allTenders.length);
+      populateFilterOptions(allTenders);
+      if (allTenders[0]) fillDetail(allTenders[0]);
+      applyFilters();
+    }
+
+    function syncSearchInputs(sourceEl, targetEl) {
+      targetEl.value = sourceEl.value;
+      if (sourceEl.value.trim() && document.getElementById("sec-tenders").style.display === "none") {
+        showSection("sec-tenders");
+      }
+      applyFilters();
+    }
+
+    quickSearch.addEventListener("input", () => syncSearchInputs(quickSearch, filterSearchEl));
+    filterSearchEl.addEventListener("input", () => syncSearchInputs(filterSearchEl, quickSearch));
+    filterCategoryEl.addEventListener("change", applyFilters);
+    filterRegionEl.addEventListener("change", applyFilters);
+
+    document.getElementById("reset-filters-btn").onclick = () => {
+      filterCategoryEl.value = "";
+      filterRegionEl.value = "";
+      filterSearchEl.value = "";
+      quickSearch.value = "";
+      applyFilters();
+    };
+
     document.getElementById("brand-home").onclick = () => showSection("sec-home");
+    document.getElementById("home-tenders-btn").onclick = () => showSection("sec-tenders");
     document.getElementById("home-buy-btn").onclick = () => showSection("sec-buy");
+    document.getElementById("back-to-tenders-btn").onclick = () => showSection("sec-tenders");
+    document.getElementById("refresh-tenders-btn").onclick = () => loadTenders();
     document.getElementById("home-open-menu-btn").onclick = () => {
       menuDrawer.classList.add("open");
       menuToggleBtn.setAttribute("aria-expanded", "true");
@@ -776,17 +901,6 @@
         const show = input.type === "password";
         input.type = show ? "text" : "password";
         btn.textContent = show ? "Skrýt" : "Zobrazit";
-      });
-    });
-
-    quickSearch.addEventListener("input", () => {
-      const q = quickSearch.value.trim().toLowerCase();
-      document.querySelectorAll(".searchable .subcard").forEach((box) => {
-        if (!q) {
-          box.style.display = "";
-          return;
-        }
-        box.style.display = box.textContent.toLowerCase().includes(q) ? "" : "none";
       });
     });
 
@@ -834,10 +948,10 @@
     async function loadCompanies() {
       const { data, error } = await db.from("companies").select("*");
       if (error || !data || data.length === 0) return;
-      savedCompaniesBox.innerHTML = "<h4>Uložené firmy v databázi</h4>" + data.map((row) => {
+      savedCompaniesBox.innerHTML = data.map((row) => {
         const name = row.name || row.nazev || "";
         const ico = row.ico ? ` · IČO ${row.ico}` : "";
-        return `<div class="subcard">${name || JSON.stringify(row)}${ico}</div>`;
+        return `<div class="subcard">${escapeHtml(name || JSON.stringify(row))}${escapeHtml(ico)}</div>`;
       }).join("");
     }
 
@@ -854,6 +968,7 @@
     });
 
     syncBuyState();
+    loadTenders();
   </script>
 </body>
 </html>
