@@ -736,6 +736,7 @@
     const SUPABASE_URL = "https://awrimlyhilefvyfhareh.supabase.co";
     const SUPABASE_KEY = "sb_publishable_N8Mm6au1iFmN0taP74cpUQ_TWBBfOe9";
     const WATCHED_STORAGE_KEY = "hlidac_watched_tenders_v1";
+    const MAX_TENDERS_DISPLAY = 100;
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const statusEl = document.getElementById("status");
@@ -831,12 +832,14 @@
     function formatDeadline(isoStr) {
       if (!isoStr) return "Dle dokumentace";
       const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return String(isoStr);
+      if (Number.isNaN(d.getTime())) return "Dle dokumentace";
+      const year = d.getFullYear();
+      if (year < 2020 || year > 2035) return "Dle dokumentace";
       const dateStr = d.toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric", year: "numeric" });
       const diffDays = Math.ceil((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
       if (diffDays > 0) return `${dateStr} (za ${diffDays} dní)`;
       if (diffDays === 0) return `${dateStr} (dnes)`;
-      return `${dateStr} (po lhůtě)`;
+      return `${dateStr}`;
     }
 
     function setMsg(text, isErr = false) {
@@ -983,7 +986,7 @@
           if (!haystack.includes(query)) return false;
         }
         return true;
-      });
+      }).slice(0, MAX_TENDERS_DISPLAY);
 
       if (!allTenders.length) {
         tendersSubtitleEl.textContent = "V databázi zatím nejsou žádné zakázky.";
@@ -991,7 +994,7 @@
         return;
       }
 
-      tendersSubtitleEl.textContent = `Zobrazeno ${visibleTenders.length} z ${allTenders.length} zakázek · kliknutím otevřete kompletní rozbor`;
+      tendersSubtitleEl.textContent = `Zobrazeno ${visibleTenders.length} z ${allTenders.length} nejnovějších zakázek · kliknutím otevřete kompletní rozbor`;
 
       if (!visibleTenders.length) {
         tendersListEl.innerHTML = `<div class="subcard">${
@@ -1022,7 +1025,7 @@
             <div class="muted" style="font-size:0.9rem; margin-bottom:8px;">
               <strong>${escapeHtml(row.authority || "Neznámý zadavatel")}</strong>
               ${row.estimated_value ? ` · <strong>${escapeHtml(row.estimated_value)}</strong>` : ""}
-              ${row.deadline_at ? ` · do ${escapeHtml(formatDeadline(row.deadline_at))}` : ""}
+              ${row.deadline_at ? ` · termín: ${escapeHtml(formatDeadline(row.deadline_at))}` : ""}
             </div>
             <p style="margin:0 0 10px; font-size:0.94rem;">${escapeHtml(row.summary || "")}</p>
             <span style="color:var(--primary); font-weight:700; font-size:0.9rem;">Otevřít rozbor, požadavky a rizika →</span>
@@ -1051,7 +1054,8 @@
       const { data, error } = await db
         .from("tenders")
         .select("*")
-        .order("id", { ascending: false });
+        .order("id", { ascending: false })
+        .limit(MAX_TENDERS_DISPLAY);
 
       if (error) {
         tendersSubtitleEl.textContent = "Nepodařilo se načíst zakázky.";
@@ -1061,7 +1065,7 @@
         return;
       }
 
-      allTenders = data || [];
+      allTenders = (data || []).slice(0, MAX_TENDERS_DISPLAY);
       menuTendersCountEl.textContent = String(allTenders.length);
       populateFilterOptions(allTenders);
       if (allTenders[0]) fillDetail(allTenders[0]);
