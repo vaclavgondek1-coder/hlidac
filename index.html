@@ -829,12 +829,26 @@
       setMsg(willWatch ? "Zakázka přidána mezi sledované." : "Zakázka odebrána ze sledovaných.");
     }
 
-    function formatDeadline(isoStr) {
-      if (!isoStr) return "Dle dokumentace";
+    function getRealisticDate(isoStr) {
+      if (!isoStr) return null;
       const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return "Dle dokumentace";
+      if (Number.isNaN(d.getTime())) return null;
       const year = d.getFullYear();
-      if (year < 2020 || year > 2035) return "Dle dokumentace";
+      if (year < 2020 || year > 2035) return null;
+      return d;
+    }
+
+    function isExpiredDeadline(isoStr) {
+      const d = getRealisticDate(isoStr);
+      if (!d) return false;
+      const endOfDay = new Date(d);
+      endOfDay.setHours(23, 59, 59, 999);
+      return endOfDay.getTime() < Date.now();
+    }
+
+    function formatDeadline(isoStr) {
+      const d = getRealisticDate(isoStr);
+      if (!d) return "Dle dokumentace";
       const dateStr = d.toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric", year: "numeric" });
       const diffDays = Math.ceil((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
       if (diffDays > 0) return `${dateStr} (za ${diffDays} dní)`;
@@ -969,6 +983,7 @@
       const query = (filterSearchEl.value || quickSearch.value || "").trim().toLowerCase();
 
       visibleTenders = allTenders.filter((row) => {
+        if (isExpiredDeadline(row.deadline_at)) return false;
         if (selectedCategory && (row.category || "").trim() !== selectedCategory) return false;
         if (selectedRegion && (row.region || "").trim() !== selectedRegion) return false;
         if (onlyWatched && !watchedSet.has(getTenderKey(row))) return false;
@@ -994,13 +1009,13 @@
         return;
       }
 
-      tendersSubtitleEl.textContent = `Zobrazeno ${visibleTenders.length} z ${allTenders.length} nejnovějších zakázek · kliknutím otevřete kompletní rozbor`;
+      tendersSubtitleEl.textContent = `Zobrazeno ${visibleTenders.length} z ${allTenders.length} načtených zakázek · kliknutím otevřete kompletní rozbor`;
 
       if (!visibleTenders.length) {
         tendersListEl.innerHTML = `<div class="subcard">${
           onlyWatched
-            ? "Zatím nemáte označenou žádnou sledovanou zakázku odpovídající filtrům."
-            : "Zadaným filtrům neodpovídá žádná zakázka."
+            ? "Zatím nemáte označenou žádnou aktivní sledovanou zakázku odpovídající filtrům."
+            : "Zadaným filtrům neodpovídá žádná aktivní zakázka."
         }</div>`;
         return;
       }
@@ -1066,9 +1081,11 @@
       }
 
       allTenders = (data || []).slice(0, MAX_TENDERS_DISPLAY);
-      menuTendersCountEl.textContent = String(allTenders.length);
+      const activeCount = allTenders.filter((row) => !isExpiredDeadline(row.deadline_at)).length;
+      menuTendersCountEl.textContent = String(activeCount);
       populateFilterOptions(allTenders);
-      if (allTenders[0]) fillDetail(allTenders[0]);
+      const firstActive = allTenders.find((row) => !isExpiredDeadline(row.deadline_at)) || allTenders[0];
+      if (firstActive) fillDetail(firstActive);
       applyFilters();
     }
 
