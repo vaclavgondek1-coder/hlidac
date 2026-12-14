@@ -59,6 +59,7 @@ async function fetchCzechTendersFromTED() {
       fields: [
         'publication-number',
         'notice-title',
+        'buyer-name',
         'classification-cpv',
         'place-of-performance',
         'estimated-value-proc',
@@ -83,6 +84,7 @@ async function fetchCzechTendersFromTED() {
   return notices.map((n) => {
     const pubNum = n['publication-number'] || `ted-${Math.random().toString(36).slice(2, 10)}`;
     const title = pickCzechText(n['notice-title']) || `Veřejná zakázka ${pubNum}`;
+    const buyer = pickCzechText(n['buyer-name']) || 'Veřejný zadavatel ČR';
     const cpvRaw = Array.isArray(n['classification-cpv']) ? n['classification-cpv'][0] : n['classification-cpv'];
     const cpvCode = cpvRaw ? String(cpvRaw) : 'Neuvedeno';
     const nutsRaw = Array.isArray(n['place-of-performance']) ? n['place-of-performance'][0] : n['place-of-performance'];
@@ -109,6 +111,7 @@ async function fetchCzechTendersFromTED() {
     return {
       external_id: `ted-${pubNum}`,
       title: title.slice(0, 250),
+      authority: buyer.slice(0, 200) || 'Veřejný zadavatel ČR',
       category: mapCategory(cpvCode),
       region: mapRegion(nutsRaw),
       summary: desc.slice(0, 320),
